@@ -5,65 +5,114 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="Gestion de Club">
 
-    <Grid>
+
+
+    <Grid Background="#FFFFF7FA">
+        <Grid.Resources>
+            <Style x:Key="MenuButtonStyle" TargetType="Button">
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="Padding" Value="12,10" />
+                <Setter Property="Margin" Value="0,3,0,3" />
+                <Setter Property="Background" Value="#FFFFF8FB" />
+                <Setter Property="Foreground" Value="#FF704A60" />
+                <Setter Property="BorderBrush" Value="#FFF3C4D6" />
+                <Setter Property="BorderThickness" Value="1" />
+            </Style>
+        </Grid.Resources>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="240" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
         <!--  Menu latéral  -->
-        <Border Grid.Column="0" Background="#2B2D42">
-            <StackPanel Margin="10">
+        <Border Grid.Column="0" Background="#FFF8DDE8">
+            <StackPanel Margin="14">
 
                 <TextBlock
-                    Margin="10,20,10,30"
+                    Margin="5,22,5,28"
                     HorizontalAlignment="Center"
                     FontSize="22"
                     FontWeight="Bold"
-                    Foreground="White"
-                    Text="Gestion Club" />
+                    Foreground="#FF9B5274"
+                    Text="🌸 Gestion Club 🌸" />
 
                 <TextBlock
-                    Margin="10,10,0,5"
-                    Foreground="#8D99AE"
-                    Text="Administrateurs" />
-                <Button Click="BtnPageAjoutAdmin_Click" Content="Ajouter un administrateur" />
+                    Margin="8,8,0,6"
+                    FontWeight="SemiBold"
+                    Foreground="#FFB36D8A"
+                    Text="ADMINISTRATEURS" />
 
-
-                <TextBlock
-                    Margin="10,15,0,5"
-                    Foreground="#8D99AE"
-                    Text="Adhérents" />
-                <Button Click="BtnPageAdherents_Click" Content="Liste des adhérents" />
-
-                <Button Click="BtnPageAjoutAdherent_Click" Content="Ajouter un adhérent" />
-
+                <Button
+                    Click="BtnPageAjoutAdmin_Click"
+                    Content="Ajouter un administrateur"
+                    Style="{StaticResource MenuButtonStyle}" />
 
                 <TextBlock
-                    Margin="10,15,0,5"
-                    Foreground="#8D99AE"
-                    Text="Activités" />
-                <Button Click="BtnPageActivites_Click" Content="Liste des activités" />
+                    Margin="8,18,0,6"
+                    FontWeight="SemiBold"
+                    Foreground="#FFB36D8A"
+                    Text="ADHÉRENTS" />
 
-                <Button Click="BtnPageAjoutActivite_Click" Content="Ajouter une activité" />
+                <Button
+                    Click="BtnPageAdherents_Click"
+                    Content="Liste des adhérents"
+                    Style="{StaticResource MenuButtonStyle}" />
 
+                <Button
+                    Click="BtnPageAjoutAdherent_Click"
+                    Content="Ajouter un adhérent"
+                    Style="{StaticResource MenuButtonStyle}" />
 
                 <TextBlock
-                    Margin="10,15,0,5"
-                    Foreground="#8D99AE"
-                    Text="Séances" />
-                <Button Click="BtnPageAjoutSeance_Click" Content="Ajouter une séance" />
+                    Margin="8,18,0,6"
+                    FontWeight="SemiBold"
+                    Foreground="#FFB36D8A"
+                    Text="ACTIVITÉS" />
 
+                <Button
+                    Click="BtnPageActivites_Click"
+                    Content="Liste des activités"
+                    Style="{StaticResource MenuButtonStyle}" />
+
+                <Button
+                    Click="BtnPageAjoutActivite_Click"
+                    Content="Ajouter une activité"
+                    Style="{StaticResource MenuButtonStyle}" />
 
                 <TextBlock
-                    Margin="10,15,0,5"
-                    Foreground="#8D99AE"
-                    Text="Statistiques" />
-                <Button Click="BtnPageStatistiques_Click" Content="Statistiques" />
+                    Margin="8,18,0,6"
+                    FontWeight="SemiBold"
+                    Foreground="#FFB36D8A"
+                    Text="SÉANCES" />
+
+                <Button
+                    Click="BtnPageAjoutSeance_Click"
+                    Content="Ajouter une séance"
+                    Style="{StaticResource MenuButtonStyle}" />
+
+                <TextBlock
+                    Margin="8,18,0,6"
+                    FontWeight="SemiBold"
+                    Foreground="#FFB36D8A"
+                    Text="STATISTIQUES" />
+
+                <Button
+                    Click="BtnPageStatistiques_Click"
+                    Content="Statistiques"
+                    Style="{StaticResource MenuButtonStyle}" />
             </StackPanel>
         </Border>
 
         <!--  Zone de contenu  -->
         <Frame x:Name="MainFrame" Grid.Column="1" />
+
+        <!--  Pétales animés : à placer après le Frame  -->
+        <Canvas
+            x:Name="PetalsCanvas"
+            Grid.Column="1"
+            IsHitTestVisible="False"
+            Loaded="PetalsCanvas_Loaded" />
+
     </Grid>
 </Window>
