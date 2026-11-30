@@ -4,8 +4,8 @@ using System.Text;
 
 namespace Authentification.Comptes
 {
-    internal class Entite
+    public class Admin : IEntite
     {
-
+        public bool IsAdmin => true;
     }
 }
