@@ -27,54 +27,39 @@
                     Margin="10,10,0,5"
                     Foreground="#8D99AE"
                     Text="Administrateurs" />
-                <Button
-                    Click="BtnPageAjoutAdmin_Click"
-                    Content="Ajouter un administrateur"
-                    Style="{StaticResource NavButton}" />
+                <Button Click="BtnPageAjoutAdmin_Click" Content="Ajouter un administrateur" />
+
 
                 <TextBlock
                     Margin="10,15,0,5"
                     Foreground="#8D99AE"
                     Text="Adhérents" />
-                <Button
-                    Click="BtnPageAdherents_Click"
-                    Content="Liste des adhérents"
-                    Style="{StaticResource NavButton}" />
-                <Button
-                    Click="BtnPageAjoutAdherent_Click"
-                    Content="Ajouter un adhérent"
-                    Style="{StaticResource NavButton}" />
+                <Button Click="BtnPageAdherents_Click" Content="Liste des adhérents" />
+
+                <Button Click="BtnPageAjoutAdherent_Click" Content="Ajouter un adhérent" />
+
 
                 <TextBlock
                     Margin="10,15,0,5"
                     Foreground="#8D99AE"
                     Text="Activités" />
-                <Button
-                    Click="BtnPageActivites_Click"
-                    Content="Liste des activités"
-                    Style="{StaticResource NavButton}" />
-                <Button
-                    Click="BtnPageAjoutActivite_Click"
-                    Content="Ajouter une activité"
-                    Style="{StaticResource NavButton}" />
+                <Button Click="BtnPageActivites_Click" Content="Liste des activités" />
+
+                <Button Click="BtnPageAjoutActivite_Click" Content="Ajouter une activité" />
+
 
                 <TextBlock
                     Margin="10,15,0,5"
                     Foreground="#8D99AE"
                     Text="Séances" />
-                <Button
-                    Click="BtnPageAjoutSeance_Click"
-                    Content="Ajouter une séance"
-                    Style="{StaticResource NavButton}" />
+                <Button Click="BtnPageAjoutSeance_Click" Content="Ajouter une séance" />
+
 
                 <TextBlock
                     Margin="10,15,0,5"
                     Foreground="#8D99AE"
                     Text="Statistiques" />
-                <Button
-                    Click="BtnPageStatistiques_Click"
-                    Content="Statistiques"
-                    Style="{StaticResource NavButton}" />
+                <Button Click="BtnPageStatistiques_Click" Content="Statistiques" />
             </StackPanel>
         </Border>
 
