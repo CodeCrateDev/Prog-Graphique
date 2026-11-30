@@ -11,4 +11,5 @@
     <Platform Solution="*|x86" Project="x86" />
     <Deploy />
   </Project>
+  <Project Path="SharedUtils/SharedUtils.csproj" Id="d42c9a77-8c0c-48a3-a208-a087f81da28b" />
 </Solution>

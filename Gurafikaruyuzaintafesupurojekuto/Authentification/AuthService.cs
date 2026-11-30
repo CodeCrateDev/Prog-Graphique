@@ -1,7 +1,5 @@
 ﻿using Authentification.Comptes;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Authentification.Dialogs;
 
 namespace Authentification
 {
@@ -22,6 +20,21 @@ namespace Authentification
 
         private IEntite _entite;
 
+        public static bool IsLoggedIn
+        {
+            get
+            {
+                return Instance._entite != null;
+            }
+        }
+        public static bool IsAdmin
+        {
+            get
+            {
+                return Instance._entite.IsAdmin;
+            }
+        }
+
         public static Adherant Adherant
         {
             get
@@ -32,7 +45,6 @@ namespace Authentification
                 return Instance._entite as Adherant;
             }
         }
-
         public static Admin Admin
         {
             get
@@ -44,8 +56,10 @@ namespace Authentification
             }
         }
 
-        public static async Task<LoginResult> AdherantLogin()
+        public static async Task<LoginResult> Login()
         {
+            await new AdherantLoginDialog().ShowAsync();
+
             return LoginResult.Failed;
         }
 
@@ -54,19 +68,14 @@ namespace Authentification
 
         }
 
-        public static async Task<bool> CreateAdherant()
-        {
-            return false;
-        }
-
-        public static async Task<LoginResult> AdminLogin()
-        {
-            return LoginResult.Failed;
-        }
-
         internal static async Task AttemptAdminLogin()
         {
 
+        }
+
+        public static async Task<bool> CreateAdherant()
+        {
+            return false;
         }
 
         public static async Task<bool> CreateAdmin()

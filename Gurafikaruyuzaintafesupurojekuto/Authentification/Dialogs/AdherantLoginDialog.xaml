@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentDialog
+    x:Class="Authentification.Dialogs.AdherantLoginDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Connexion adhérent"
+    CloseButtonText="Annuler"
+    DefaultButton="Primary"
+    PrimaryButtonClick="OnLoginClick"
+    PrimaryButtonText="Se connecter"
+    SecondaryButtonText="Connexion admin">
+
+    <StackPanel Spacing="16">
+        <TextBlock Text="Veuillez saisir votre numéro d'identification pour vous connecter." TextWrapping="Wrap" />
+
+        <StackPanel Spacing="6">
+            <TextBox
+                x:Name="txtIdentification"
+                Header="Numéro d'identification"
+                MaxLength="11"
+                PlaceholderText="AA-0000-000"
+                TextChanged="OnIdentificationChanged" />
+
+            <TextBlock
+                x:Name="txtError"
+                FontSize="12"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                TextWrapping="Wrap"
+                Visibility="Collapsed" />
+        </StackPanel>
+    </StackPanel>
+</ContentDialog>

@@ -1,5 +1,6 @@
 using Gurafikaruyuzaintafesupurojekuto.Pages;
 using Microsoft.UI.Xaml;
+using SharedUtils;
 using System.Windows;
 
 namespace Gurafikaruyuzaintafesupurojekuto
@@ -8,8 +9,9 @@ namespace Gurafikaruyuzaintafesupurojekuto
     {
         public MainWindow()
         {
+            WindowHelper.Init(this);
             InitializeComponent();
-            MainFrame.Navigate(new PageAdherents()); // Page affichée au démarrage
+            MainFrame.Navigate(typeof(PageAdhérent)); // Page affichée au démarrage
         }
 
         // ----- Administrateurs -----
