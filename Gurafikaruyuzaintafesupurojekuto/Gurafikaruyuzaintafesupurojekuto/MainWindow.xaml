@@ -27,81 +27,104 @@
 
         <!--  Menu latéral  -->
         <Border Grid.Column="0" Background="#FFF8DDE8">
-            <StackPanel Margin="14">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="14">
 
-                <TextBlock
-                    Margin="5,22,5,28"
-                    HorizontalAlignment="Center"
-                    FontSize="22"
-                    FontWeight="Bold"
-                    Foreground="#FF9B5274"
-                    Text="🌸 Gestion Club 🌸" />
+                    <TextBlock
+                        Margin="5,22,5,28"
+                        HorizontalAlignment="Center"
+                        FontSize="22"
+                        FontWeight="Bold"
+                        Foreground="#FF9B5274"
+                        Text="🌸 Gestion Club 🌸" />
 
-                <TextBlock
-                    Margin="8,8,0,6"
-                    FontWeight="SemiBold"
-                    Foreground="#FFB36D8A"
-                    Text="ADMINISTRATEURS" />
+                    <TextBlock
+                        Margin="8,8,0,6"
+                        FontWeight="SemiBold"
+                        Foreground="#FFB36D8A"
+                        Text="ADMINISTRATEURS" />
 
-                <Button
-                    Click="BtnPageAjoutAdmin_Click"
-                    Content="Ajouter un administrateur"
-                    Style="{StaticResource MenuButtonStyle}" />
+                    <Button
+                        Click="BtnPageAjoutAdmin_Click"
+                        Content="Ajouter un administrateur"
+                        Style="{StaticResource MenuButtonStyle}" />
 
-                <TextBlock
-                    Margin="8,18,0,6"
-                    FontWeight="SemiBold"
-                    Foreground="#FFB36D8A"
-                    Text="ADHÉRENTS" />
+                    <TextBlock
+                        Margin="8,18,0,6"
+                        FontWeight="SemiBold"
+                        Foreground="#FFB36D8A"
+                        Text="ADHÉRENTS" />
 
-                <Button
-                    Click="BtnPageAdherents_Click"
-                    Content="Liste des adhérents"
-                    Style="{StaticResource MenuButtonStyle}" />
+                    <Button
+                        Click="BtnPageAdherents_Click"
+                        Content="Liste des adhérents"
+                        Style="{StaticResource MenuButtonStyle}" />
 
-                <Button
-                    Click="BtnPageAjoutAdherent_Click"
-                    Content="Ajouter un adhérent"
-                    Style="{StaticResource MenuButtonStyle}" />
+                    <Button
+                        Click="BtnPageAjoutAdherent_Click"
+                        Content="Ajouter un adhérent"
+                        Style="{StaticResource MenuButtonStyle}" />
 
-                <TextBlock
-                    Margin="8,18,0,6"
-                    FontWeight="SemiBold"
-                    Foreground="#FFB36D8A"
-                    Text="ACTIVITÉS" />
+                    <TextBlock
+                        Margin="8,18,0,6"
+                        FontWeight="SemiBold"
+                        Foreground="#FFB36D8A"
+                        Text="ACTIVITÉS" />
 
-                <Button
-                    Click="BtnPageActivites_Click"
-                    Content="Liste des activités"
-                    Style="{StaticResource MenuButtonStyle}" />
+                    <Button
+                        Click="BtnPageActivites_Click"
+                        Content="Liste des activités"
+                        Style="{StaticResource MenuButtonStyle}" />
 
-                <Button
-                    Click="BtnPageAjoutActivite_Click"
-                    Content="Ajouter une activité"
-                    Style="{StaticResource MenuButtonStyle}" />
+                    <Button
+                        Click="BtnPageAjoutActivite_Click"
+                        Content="Ajouter une activité"
+                        Style="{StaticResource MenuButtonStyle}" />
 
-                <TextBlock
-                    Margin="8,18,0,6"
-                    FontWeight="SemiBold"
-                    Foreground="#FFB36D8A"
-                    Text="SÉANCES" />
+                    <TextBlock
+                        Margin="8,18,0,6"
+                        FontWeight="SemiBold"
+                        Foreground="#FFB36D8A"
+                        Text="SÉANCES" />
 
-                <Button
-                    Click="BtnPageAjoutSeance_Click"
-                    Content="Ajouter une séance"
-                    Style="{StaticResource MenuButtonStyle}" />
+                    <Button
+                        Click="BtnPageAjoutSeance_Click"
+                        Content="Ajouter une séance"
+                        Style="{StaticResource MenuButtonStyle}" />
 
-                <TextBlock
-                    Margin="8,18,0,6"
-                    FontWeight="SemiBold"
-                    Foreground="#FFB36D8A"
-                    Text="STATISTIQUES" />
+                    <TextBlock
+                        Margin="8,18,0,6"
+                        FontWeight="SemiBold"
+                        Foreground="#FFB36D8A"
+                        Text="STATISTIQUES" />
 
-                <Button
-                    Click="BtnPageStatistiques_Click"
-                    Content="Statistiques"
-                    Style="{StaticResource MenuButtonStyle}" />
-            </StackPanel>
+                    <Button
+                        Click="BtnPageStatistiques_Click"
+                        Content="Statistiques"
+                        Style="{StaticResource MenuButtonStyle}" />
+                    <ToggleSwitch
+                        x:Name="PetalsToggle"
+                        Margin="8,18,0,0"
+                        Header="Fleurs animées"
+                        IsOn="True"
+                        OffContent="Non"
+                        OnContent="Oui"
+                        Toggled="PetalsToggle_Toggled" />
+                    <StackPanel
+                        x:Name="PetalsSettingsPanel"
+                        Margin="0,0,0,12"
+                        Visibility="Visible">
+                        <TextBlock x:Name="PetalsCountText" Text="Nombre de pétales : 100" />
+                        <Slider
+                            x:Name="PetalsSlider"
+                            Maximum="1500"
+                            Minimum="10"
+                            StepFrequency="10"
+                            ValueChanged="PetalsSlider_ValueChanged"
+                            Value="100" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
         </Border>
 
         <!--  Zone de contenu  -->

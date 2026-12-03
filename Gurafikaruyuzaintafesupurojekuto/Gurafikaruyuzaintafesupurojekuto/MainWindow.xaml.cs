@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
+using System.Collections.Generic;
 using System;
 
 
@@ -10,6 +11,7 @@ namespace Gurafikaruyuzaintafesupurojekuto
 {
     public partial class MainWindow : Window
     {
+        private readonly List<Storyboard> _petalAnimations = new();
         public MainWindow()
         {
             InitializeComponent();
@@ -56,11 +58,61 @@ namespace Gurafikaruyuzaintafesupurojekuto
         {
             MainFrame.Navigate(typeof(PageStats));
         }
-        private void PetalsCanvas_Loaded(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+        private void PetalsSlider_ValueChanged(
+    object sender,
+    Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
         {
+            if (PetalsCountText != null)
+                PetalsCountText.Text = $"Nombre de pétales : {(int)e.NewValue}";
+
+            if (PetalsCanvas?.IsLoaded == true && PetalsCanvas.Visibility == Visibility.Visible)
+                CreatePetals((int)e.NewValue);
+        }
+
+        private void PetalsToggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (sender is not ToggleSwitch toggle)
+                return;
+
+            // Le XAML peut déclencher Toggled avant que ces contrôles soient créés.
+            if (PetalsCanvas is null || PetalsSettingsPanel is null)
+                return;
+
+            var visibility = toggle.IsOn ? Visibility.Visible : Visibility.Collapsed;
+
+            PetalsCanvas.Visibility = visibility;
+            PetalsSettingsPanel.Visibility = visibility;
+
+            if (!toggle.IsOn)
+            {
+                foreach (var animation in _petalAnimations)
+                    animation.Stop();
+
+                _petalAnimations.Clear();
+                PetalsCanvas.Children.Clear();
+            }
+            else if (PetalsCanvas.IsLoaded && PetalsSlider is not null)
+            {
+                CreatePetals((int)PetalsSlider.Value);
+            }
+        }
+        private void PetalsCanvas_Loaded(object sender, RoutedEventArgs e)
+        {
+            CreatePetals((int)PetalsSlider.Value);
+        }
+
+        private void CreatePetals(int count)
+        {
+            // Arrête les animations précédentes avant de recréer les pétales.
+            foreach (var animation in _petalAnimations)
+                animation.Stop();
+
+            _petalAnimations.Clear();
+            PetalsCanvas.Children.Clear();
+
             var random = new Random();
 
-            for (int i = 0; i < 30; i++)
+            for (int i = 0; i < count; i++)
             {
                 var petale = new TextBlock
                 {
@@ -69,8 +121,13 @@ namespace Gurafikaruyuzaintafesupurojekuto
                     Opacity = random.NextDouble() * 0.4 + 0.5
                 };
 
-                Canvas.SetLeft(petale, random.Next(0, Math.Max(1, (int)PetalsCanvas.ActualWidth)));
-                Canvas.SetTop(petale, -random.Next(20, 1000));
+                int departAuDessus = random.Next(20, 1000);
+
+                Canvas.SetLeft(
+                    petale,
+                    random.Next(0, Math.Max(1, (int)PetalsCanvas.ActualWidth)));
+
+                Canvas.SetTop(petale, -departAuDessus);
 
                 var mouvement = new TranslateTransform();
                 petale.RenderTransform = mouvement;
@@ -79,7 +136,7 @@ namespace Gurafikaruyuzaintafesupurojekuto
                 var animation = new DoubleAnimation
                 {
                     From = 0,
-                    To = PetalsCanvas.ActualHeight + 100,
+                    To = PetalsCanvas.ActualHeight + departAuDessus + petale.FontSize,
                     Duration = TimeSpan.FromSeconds(random.Next(8, 16)),
                     RepeatBehavior = RepeatBehavior.Forever,
                     EnableDependentAnimation = true
@@ -93,6 +150,8 @@ namespace Gurafikaruyuzaintafesupurojekuto
                 var storyboard = new Storyboard();
                 storyboard.Children.Add(animation);
                 storyboard.Begin();
+
+                _petalAnimations.Add(storyboard);
             }
         }
     }
