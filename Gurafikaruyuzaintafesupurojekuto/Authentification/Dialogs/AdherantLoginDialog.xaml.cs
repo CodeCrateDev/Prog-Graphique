@@ -22,41 +22,41 @@ namespace Authentification.Dialogs
 
         private async void OnLoginClick(ContentDialog sender, ContentDialogButtonClickEventArgs args)
         {
-            //var deferral = args.GetDeferral();
+            ContentDialogButtonClickDeferral deferral = args.GetDeferral();
 
-            //args.Cancel = true;
+            args.Cancel = true;
 
-            //try
-            //{
-            //    if (string.IsNullOrWhiteSpace(Identification))
-            //    {
-            //        ShowError("Veuillez saisir votre numéro d'identification.");
-            //        return;
-            //    }
+            try
+            {
+                if (string.IsNullOrWhiteSpace(Identification))
+                {
+                    ShowError("Veuillez saisir votre numéro d'identification.");
+                    return;
+                }
 
-            //    if (!Regex.IsMatch(
-            //        Identification, @"^[A-Z]{2}-[0-9]{4}-[0-9]{3}$"))
-            //    {
-            //        ShowError("Le format attendu est AA-0000-000.");
-            //        return;
-            //    }
+                if (!Regex.IsMatch(
+                    Identification, @"^[A-Z]{2}-[0-9]{4}-[0-9]{3}$"))
+                {
+                    ShowError("Le format attendu est AA-0000-000.");
+                    return;
+                }
 
-            //    if (!await _authenticate(Identification))
-            //    {
-            //        ShowError("Aucun adhérent ne possède ce numéro.");
-            //        return;
-            //    }
+                //if (!await _authenticate(Identification))
+                //{
+                //    ShowError("Aucun adhérent ne possède ce numéro.");
+                //    return;
+                //}
 
-            //    args.Cancel = false;
-            //}
-            //catch (Exception)
-            //{
-            //    ShowError("Impossible de se connecter à la base de données.");
-            //}
-            //finally
-            //{
-            //    deferral.Complete();
-            //}
+                args.Cancel = false;
+            }
+            catch (Exception)
+            {
+                ShowError("Impossible de se connecter à la base de données.");
+            }
+            finally
+            {
+                deferral.Complete();
+            }
         }
 
         public void ShowError(string message)
