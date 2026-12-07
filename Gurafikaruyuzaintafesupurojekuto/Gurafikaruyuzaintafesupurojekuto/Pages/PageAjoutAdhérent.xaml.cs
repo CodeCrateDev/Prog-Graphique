@@ -27,5 +27,19 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
         {
             InitializeComponent();
         }
+
+        private void AjouterAdherent_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(NomTextBox.Text) ||
+                string.IsNullOrWhiteSpace(PrenomTextBox.Text) ||
+                string.IsNullOrWhiteSpace(AdresseTextBox.Text))
+            {
+                MessageTextBlock.Text = "Remplis le nom, le prénom et l’adresse.";
+                return;
+            }
+
+            MessageTextBlock.Text =
+                $"Adhérent prêt à être ajouté : {PrenomTextBox.Text} {NomTextBox.Text}";
+        }
     }
 }

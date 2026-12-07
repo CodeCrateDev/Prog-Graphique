@@ -41,6 +41,11 @@
                 <Setter Property="BorderBrush" Value="LightPink" />
                 <Setter Property="BorderThickness" Value="1" />
             </Style>
+            <Style BasedOn="{StaticResource DefaultDatePickerStyle}" TargetType="DatePicker">
+                <Setter Property="Foreground" Value="#4A2435" />
+                <Setter Property="BorderBrush" Value="LightPink" />
+                <Setter Property="BorderThickness" Value="1" />
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>
