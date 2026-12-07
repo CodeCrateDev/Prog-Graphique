@@ -18,6 +18,10 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="*" />
     <PackageReference Include="MySql.Data" Version="26.10.0" />
   </ItemGroup>
+	
+  <ItemGroup>
+    <Using Include="BCrypt.Net.BCrypt" Alias="BC" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\SharedUtils\SharedUtils.csproj" />
