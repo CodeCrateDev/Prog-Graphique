@@ -64,6 +64,58 @@
                         Content="Modifier l’activité" />
                 </StackPanel>
             </Border>
+            <TextBlock
+                FontSize="22"
+                FontWeight="SemiBold"
+                Foreground="#4A2435"
+                Text="Séances" />
+
+            <ListView x:Name="SeancesListView">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Border
+                            Margin="0,4"
+                            Padding="12"
+                            Background="#FFFFF7FA"
+                            BorderBrush="#FFFFB6C8"
+                            BorderThickness="1"
+                            CornerRadius="8">
+
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock
+                                        Foreground="#4A2435"
+                                        Text="{Binding DateDebut, Mode=OneWay}"
+                                        TextWrapping="Wrap" />
+
+                                    <TextBlock
+                                        Foreground="#4A2435"
+                                        Text="{Binding PlacesDisponibles, Mode=OneWay}"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <Button
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Background="#FFB36D8A"
+                                    Click="DetailsSeanceButton_Click"
+                                    Content="Détails"
+                                    Foreground="White"
+                                    Tag="{Binding}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+            <TextBlock
+                x:Name="SeancesMessageTextBlock"
+                Foreground="#4A2435"
+                TextWrapping="Wrap" />
 
             <TextBlock
                 x:Name="MessageTextBlock"
