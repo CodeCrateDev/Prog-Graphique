@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <Page
     x:Class="Gurafikaruyuzaintafesupurojekuto.Pages.PageDétailSéance"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -8,43 +8,80 @@
         x:Name="ParticipantsListView"
         Padding="28"
         SelectionMode="None">
+
         <ListView.Header>
             <StackPanel Spacing="18">
+
                 <Button Click="RetourButton_Click" Content="← Retour" />
+
                 <TextBlock
                     FontSize="30"
                     FontWeight="Bold"
                     Foreground="#4A2435"
                     Text="Détails de la séance" />
 
-                <StackPanel x:Name="DetailsPanel" Spacing="16" Visibility="Collapsed">
+                <StackPanel
+                    x:Name="DetailsPanel"
+                    Spacing="16"
+                    Visibility="Collapsed">
+
                     <Border
                         Padding="20"
                         Background="#FFFFF7FA"
                         BorderBrush="#FFFFB6C8"
                         BorderThickness="1"
                         CornerRadius="12">
+
                         <StackPanel Spacing="8">
+
                             <TextBlock
                                 x:Name="ActiviteTextBlock"
                                 FontSize="22"
                                 FontWeight="SemiBold"
                                 Foreground="#4A2435"
                                 TextWrapping="Wrap" />
-                            <TextBlock x:Name="IdentifiantsTextBlock" Foreground="#4A2435" TextWrapping="Wrap" />
-                            <TextBlock x:Name="DebutTextBlock" Foreground="#4A2435" TextWrapping="Wrap" />
-                            <TextBlock x:Name="FinTextBlock" Foreground="#4A2435" TextWrapping="Wrap" />
+
+                            <TextBlock
+                                x:Name="IdentifiantsTextBlock"
+                                Foreground="#4A2435"
+                                TextWrapping="Wrap" />
+
+                            <TextBlock
+                                x:Name="DebutTextBlock"
+                                Foreground="#4A2435"
+                                TextWrapping="Wrap" />
+
+                            <TextBlock
+                                x:Name="FinTextBlock"
+                                Foreground="#4A2435"
+                                TextWrapping="Wrap" />
+
                             <TextBlock x:Name="PlacesMaxTextBlock" Foreground="#4A2435" />
+
                             <TextBlock x:Name="PlacesOccupeesTextBlock" Foreground="#4A2435" />
+
                             <TextBlock x:Name="PlacesDisponiblesTextBlock" Foreground="#4A2435" />
+
                         </StackPanel>
                     </Border>
+
+                    <Button
+                        x:Name="ParticiperButton"
+                        Click="ParticiperButton_Click"
+                        Content="Participer à cette séance" />
+
+                    <TextBlock
+                        x:Name="ParticipationMessageTextBlock"
+                        Foreground="#4A2435"
+                        TextWrapping="Wrap"
+                        Visibility="Collapsed" />
 
                     <TextBlock
                         FontSize="22"
                         FontWeight="SemiBold"
                         Foreground="#4A2435"
                         Text="Adhérents participants" />
+
                 </StackPanel>
 
                 <TextBlock
@@ -52,12 +89,18 @@
                     Foreground="#4A2435"
                     TextWrapping="Wrap"
                     Visibility="Collapsed" />
+
             </StackPanel>
         </ListView.Header>
+
         <ListView.ItemTemplate>
             <DataTemplate>
-                <TextBlock Foreground="#4A2435" Text="{Binding}" TextWrapping="Wrap" />
+                <TextBlock
+                    Foreground="#4A2435"
+                    Text="{Binding}"
+                    TextWrapping="Wrap" />
             </DataTemplate>
         </ListView.ItemTemplate>
+
     </ListView>
 </Page>
