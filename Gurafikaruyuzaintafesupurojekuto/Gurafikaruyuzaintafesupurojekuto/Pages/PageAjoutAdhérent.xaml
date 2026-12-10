@@ -57,7 +57,10 @@
                 Click="AjouterAdherent_Click"
                 Content="Ajouter l’adhérent" />
 
-            <TextBlock x:Name="MessageTextBlock" TextWrapping="Wrap" />
+            <TextBlock
+                x:Name="MessageTextBlock"
+                AutomationProperties.LiveSetting="Polite"
+                TextWrapping="Wrap" />
         </StackPanel>
     </Grid>
 </Page>

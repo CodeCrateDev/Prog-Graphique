@@ -5,6 +5,8 @@ using System.Windows;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
+using Microsoft.UI.Xaml.Navigation;
+using Authentification;
 using System.Collections.Generic;
 using System;
 
@@ -18,7 +20,68 @@ namespace Gurafikaruyuzaintafesupurojekuto
         {
             WindowHelper.Init(this);
             InitializeComponent();
-            MainFrame.Navigate(typeof(PageAdhérent)); // Page affichée au démarrage
+            UpdateSessionMenu();
+            MainFrame.Navigate(typeof(PageActivités));
+        }
+
+        private async void SessionButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (AuthService.IsLoggedIn)
+            {
+                AuthService.Logout();
+                MainFrame.Navigate(typeof(PageActivités));
+                MainFrame.BackStack.Clear();
+                MainFrame.ForwardStack.Clear();
+            }
+            else
+            {
+                SessionButton.IsEnabled = false;
+                try
+                {
+                    await AuthService.Login();
+                }
+                finally
+                {
+                    SessionButton.IsEnabled = true;
+                }
+            }
+
+            UpdateSessionMenu();
+        }
+
+        private void UpdateSessionMenu()
+        {
+            bool isLoggedIn = AuthService.IsLoggedIn;
+            Visibility adminVisibility = AuthService.IsAdmin ? Visibility.Visible : Visibility.Collapsed;
+            var admin = AuthService.Admin;
+            var adherant = AuthService.Adherant;
+
+            SessionButton.Content = isLoggedIn ? "Se déconnecter" : "Se connecter";
+            SessionStatus.Visibility = isLoggedIn ? Visibility.Visible : Visibility.Collapsed;
+            SessionStatus.Text = admin != null
+                ? $"Administrateur · {admin.NomUtilisateur}"
+                : adherant != null ? $"Adhérent · {adherant.Numero}" : string.Empty;
+
+            AdherentsMenu.Visibility = isLoggedIn ? Visibility.Visible : Visibility.Collapsed;
+            AdminMenu.Visibility = adminVisibility;
+            AddAdherentButton.Visibility = adminVisibility;
+            AddActivityButton.Visibility = adminVisibility;
+            AdminOperationsMenu.Visibility = adminVisibility;
+        }
+
+        private void MainFrame_Navigating(object sender, NavigatingCancelEventArgs e)
+        {
+            e.Cancel = !CanNavigateTo(e.SourcePageType);
+        }
+
+        private static bool CanNavigateTo(Type page)
+        {
+            if (AuthService.IsAdmin || page == typeof(PageActivités) ||
+                page == typeof(PageDétailsActivité) || page == typeof(PageDétailSéance))
+                return true;
+
+            return AuthService.IsLoggedIn &&
+                (page == typeof(PageAdhérent) || page == typeof(PageDétailAdhérent));
         }
 
         // ----- Administrateurs -----
@@ -74,11 +137,12 @@ namespace Gurafikaruyuzaintafesupurojekuto
 
         private void PetalsToggle_Toggled(object sender, RoutedEventArgs e)
         {
-            if (sender is not ToggleSwitch toggle)
+            var toggle = sender as ToggleSwitch;
+            if (toggle == null)
                 return;
 
             // Le XAML peut déclencher Toggled avant que ces contrôles soient créés.
-            if (PetalsCanvas is null || PetalsSettingsPanel is null)
+            if (PetalsCanvas == null || PetalsSettingsPanel == null)
                 return;
 
             var visibility = toggle.IsOn ? Visibility.Visible : Visibility.Collapsed;
@@ -94,7 +158,7 @@ namespace Gurafikaruyuzaintafesupurojekuto
                 _petalAnimations.Clear();
                 PetalsCanvas.Children.Clear();
             }
-            else if (PetalsCanvas.IsLoaded && PetalsSlider is not null)
+            else if (PetalsCanvas.IsLoaded && PetalsSlider != null)
             {
                 CreatePetals((int)PetalsSlider.Value);
             }

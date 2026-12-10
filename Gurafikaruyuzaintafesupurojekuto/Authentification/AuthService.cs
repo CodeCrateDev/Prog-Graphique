@@ -20,10 +20,16 @@ namespace Authentification
         public static Adherant? Adherant => _entite as Adherant;
         public static Admin? Admin => _entite as Admin;
 
+        public static void Logout() => _entite = null;
+
         public static async Task<LoginResult> Login()
         {
             var dialog = new AdherantLoginDialog();
-            if (await dialog.ShowAsync() != ContentDialogResult.Primary || dialog.AuthenticatedAccount is not IEntite account)
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+                return default;
+
+            IEntite? account = dialog.AuthenticatedAccount;
+            if (account == null)
                 return default;
 
             _entite = account;
@@ -57,9 +63,7 @@ namespace Authentification
 
         internal static async Task<Admin?> AttemptAdminLogin(string nomUtilisateur, string motDePasse)
         {
-            // BCrypt only uses the first 72 bytes of a password.
-            if (motDePasse.Length == 0 || motDePasse.Length > 64 || motDePasse.Contains('\0') ||
-                Encoding.UTF8.GetByteCount(motDePasse) > 72)
+            if (!MotDePasseValide(motDePasse))
                 return null;
 
             using var con = new MySqlConnection(DBConnection.DB_INFO);
@@ -70,14 +74,73 @@ namespace Authentification
 
             await con.OpenAsync();
             using DbDataReader lecteur = await commande.ExecuteReaderAsync();
-            if (!await lecteur.ReadAsync() || lecteur["mot_de_passe"] is not string hash)
+            if (!await lecteur.ReadAsync())
+                return null;
+
+            string? hash = lecteur["mot_de_passe"] as string;
+            if (hash == null)
                 return null;
 
             return BC.Verify(motDePasse, hash) ? new Admin(lecteur.GetString("nom_utilisateur")) : null;
         }
 
-        public static Task<bool> CreateAdherant() => Task.FromResult(false);
+        public static async Task<bool> CreateAdherant(string nom, string prenom, string adresse, DateOnly dateNaissance)
+        {
+            if (!IsAdmin)
+                throw new UnauthorizedAccessException("Connectez-vous comme administrateur pour ajouter un adhérent.");
 
-        public static Task<bool> CreateAdmin() => Task.FromResult(false);
+            nom = nom.Trim();
+            prenom = prenom.Trim();
+            adresse = adresse.Trim();
+
+            if (nom.Length == 0 || nom.Length > 255)
+                throw new ArgumentException("Le nom doit contenir de 1 à 255 caractères.");
+            if (prenom.Length == 0 || prenom.Length > 255)
+                throw new ArgumentException("Le prénom doit contenir de 1 à 255 caractères.");
+            if (adresse.Length == 0 || adresse.Length > 255)
+                throw new ArgumentException("L’adresse doit contenir de 1 à 255 caractères.");
+            if (dateNaissance > DateOnly.FromDateTime(DateTime.Today.AddYears(-18)))
+                throw new ArgumentException("L’adhérent doit avoir au moins 18 ans.");
+
+            using var con = new MySqlConnection(DBConnection.DB_INFO);
+            using var commande = new MySqlCommand(
+                "INSERT INTO adherants (nom, prenom, adresse, date_naissance) VALUES (@nom, @prenom, @adresse, @dateNaissance)",
+                con);
+            commande.Parameters.AddWithValue("@nom", nom);
+            commande.Parameters.AddWithValue("@prenom", prenom);
+            commande.Parameters.AddWithValue("@adresse", adresse);
+            commande.Parameters.Add("@dateNaissance", MySqlDbType.Date).Value = dateNaissance.ToDateTime(TimeOnly.MinValue);
+
+            await con.OpenAsync();
+            return await commande.ExecuteNonQueryAsync() == 1;
+        }
+
+        public static async Task<bool> CreateAdmin(string nomUtilisateur, string motDePasse)
+        {
+            if (!IsAdmin)
+                throw new UnauthorizedAccessException("Connectez-vous comme administrateur pour créer un compte administrateur.");
+
+            nomUtilisateur = nomUtilisateur.Trim();
+            if (nomUtilisateur.Length == 0 || nomUtilisateur.Length > 32)
+                throw new ArgumentException("Le nom d’utilisateur doit contenir de 1 à 32 caractères.");
+            if (!MotDePasseValide(motDePasse))
+                throw new ArgumentException("Le mot de passe doit contenir de 1 à 64 caractères, avec un maximum de 72 octets UTF-8 et sans caractère nul.");
+
+            string hash = await Task.Run(() => BC.HashPassword(motDePasse));
+            using var con = new MySqlConnection(DBConnection.DB_INFO);
+            using var commande = new MySqlCommand(
+                "INSERT INTO administrateurs (nom_utilisateur, mot_de_passe) VALUES (@nomUtilisateur, @hash)",
+                con);
+            commande.Parameters.AddWithValue("@nomUtilisateur", nomUtilisateur);
+            commande.Parameters.AddWithValue("@hash", hash);
+
+            await con.OpenAsync();
+            return await commande.ExecuteNonQueryAsync() == 1;
+        }
+
+        // BCrypt only uses the first 72 bytes of a password.
+        private static bool MotDePasseValide(string motDePasse) =>
+            motDePasse.Length > 0 && motDePasse.Length <= 64 && !motDePasse.Contains('\0') &&
+            Encoding.UTF8.GetByteCount(motDePasse) <= 72;
     }
 }

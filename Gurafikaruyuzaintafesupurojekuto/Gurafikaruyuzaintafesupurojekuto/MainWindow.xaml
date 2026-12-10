@@ -38,32 +38,48 @@
                         Foreground="#FF9B5274"
                         Text="🌸 Gestion Club 🌸" />
 
+                    <Button
+                        x:Name="SessionButton"
+                        Click="SessionButton_Click"
+                        Content="Se connecter"
+                        Style="{StaticResource MenuButtonStyle}" />
                     <TextBlock
-                        Margin="8,8,0,6"
-                        FontWeight="SemiBold"
-                        Foreground="#FFB36D8A"
-                        Text="ADMINISTRATEURS" />
+                        x:Name="SessionStatus"
+                        Margin="8,4,0,0"
+                        AutomationProperties.LiveSetting="Polite"
+                        Foreground="#FF704A60"
+                        TextWrapping="Wrap"
+                        Visibility="Collapsed" />
 
-                    <Button
-                        Click="BtnPageAjoutAdmin_Click"
-                        Content="Ajouter un administrateur"
-                        Style="{StaticResource MenuButtonStyle}" />
+                    <StackPanel x:Name="AdminMenu" Visibility="Collapsed">
+                        <TextBlock
+                            Margin="8,18,0,6"
+                            FontWeight="SemiBold"
+                            Foreground="#FFB36D8A"
+                            Text="ADMINISTRATEURS" />
+                        <Button
+                            Click="BtnPageAjoutAdmin_Click"
+                            Content="Ajouter un administrateur"
+                            Style="{StaticResource MenuButtonStyle}" />
+                    </StackPanel>
 
-                    <TextBlock
-                        Margin="8,18,0,6"
-                        FontWeight="SemiBold"
-                        Foreground="#FFB36D8A"
-                        Text="ADHÉRENTS" />
-
-                    <Button
-                        Click="BtnPageAdherents_Click"
-                        Content="Liste des adhérents"
-                        Style="{StaticResource MenuButtonStyle}" />
-
-                    <Button
-                        Click="BtnPageAjoutAdherent_Click"
-                        Content="Ajouter un adhérent"
-                        Style="{StaticResource MenuButtonStyle}" />
+                    <StackPanel x:Name="AdherentsMenu" Visibility="Collapsed">
+                        <TextBlock
+                            Margin="8,18,0,6"
+                            FontWeight="SemiBold"
+                            Foreground="#FFB36D8A"
+                            Text="ADHÉRENTS" />
+                        <Button
+                            Click="BtnPageAdherents_Click"
+                            Content="Liste des adhérents"
+                            Style="{StaticResource MenuButtonStyle}" />
+                        <Button
+                            x:Name="AddAdherentButton"
+                            Click="BtnPageAjoutAdherent_Click"
+                            Content="Ajouter un adhérent"
+                            Style="{StaticResource MenuButtonStyle}"
+                            Visibility="Collapsed" />
+                    </StackPanel>
 
                     <TextBlock
                         Margin="8,18,0,6"
@@ -75,33 +91,34 @@
                         Click="BtnPageActivites_Click"
                         Content="Liste des activités"
                         Style="{StaticResource MenuButtonStyle}" />
-
                     <Button
+                        x:Name="AddActivityButton"
                         Click="BtnPageAjoutActivite_Click"
                         Content="Ajouter une activité"
-                        Style="{StaticResource MenuButtonStyle}" />
+                        Style="{StaticResource MenuButtonStyle}"
+                        Visibility="Collapsed" />
 
-                    <TextBlock
-                        Margin="8,18,0,6"
-                        FontWeight="SemiBold"
-                        Foreground="#FFB36D8A"
-                        Text="SÉANCES" />
+                    <StackPanel x:Name="AdminOperationsMenu" Visibility="Collapsed">
+                        <TextBlock
+                            Margin="8,18,0,6"
+                            FontWeight="SemiBold"
+                            Foreground="#FFB36D8A"
+                            Text="SÉANCES" />
+                        <Button
+                            Click="BtnPageAjoutSeance_Click"
+                            Content="Ajouter une séance"
+                            Style="{StaticResource MenuButtonStyle}" />
 
-                    <Button
-                        Click="BtnPageAjoutSeance_Click"
-                        Content="Ajouter une séance"
-                        Style="{StaticResource MenuButtonStyle}" />
-
-                    <TextBlock
-                        Margin="8,18,0,6"
-                        FontWeight="SemiBold"
-                        Foreground="#FFB36D8A"
-                        Text="STATISTIQUES" />
-
-                    <Button
-                        Click="BtnPageStatistiques_Click"
-                        Content="Statistiques"
-                        Style="{StaticResource MenuButtonStyle}" />
+                        <TextBlock
+                            Margin="8,18,0,6"
+                            FontWeight="SemiBold"
+                            Foreground="#FFB36D8A"
+                            Text="STATISTIQUES" />
+                        <Button
+                            Click="BtnPageStatistiques_Click"
+                            Content="Statistiques"
+                            Style="{StaticResource MenuButtonStyle}" />
+                    </StackPanel>
                     <ToggleSwitch
                         x:Name="PetalsToggle"
                         Margin="8,18,0,0"
@@ -128,7 +145,7 @@
         </Border>
 
         <!--  Zone de contenu  -->
-        <Frame x:Name="MainFrame" Grid.Column="1" />
+        <Frame x:Name="MainFrame" Grid.Column="1" Navigating="MainFrame_Navigating" />
 
         <!--  Pétales animés : à placer après le Frame  -->
         <Canvas

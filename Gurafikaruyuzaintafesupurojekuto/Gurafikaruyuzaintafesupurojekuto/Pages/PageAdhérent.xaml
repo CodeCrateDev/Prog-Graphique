@@ -8,10 +8,5 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <StackPanel Spacing="8">
-        <Button
-            Click="OnLoginClick"
-            Content="Se connecter" />
-        <TextBlock x:Name="txtLoginStatus" AutomationProperties.LiveSetting="Polite" />
-    </StackPanel>
+    <Grid />
 </Page>

@@ -83,7 +83,7 @@ namespace Authentification.Dialogs
 
                 args.Cancel = false;
             }
-            catch (Exception ex) when (ex is MySqlException or TimeoutException)
+            catch (Exception ex) when ((ex as MySqlException) != null || (ex as TimeoutException) != null)
             {
                 ShowError("Impossible de se connecter à la base de données.");
             }
