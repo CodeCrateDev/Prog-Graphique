@@ -192,13 +192,24 @@ namespace Authentification
                 "Connectez-vous pour supprimer un adhérent.");
 
             using var con = new MySqlConnection(DBConnection.DB_INFO);
-            using var commande = new MySqlCommand(
-                "DELETE FROM adherants WHERE num_adherant = @numero", con);
-            commande.Parameters.AddWithValue("@numero", numero);
-
             await con.OpenAsync();
-            if (_entite != session || await commande.ExecuteNonQueryAsync() != 1)
+
+            await using var transaction = await con.BeginTransactionAsync();
+            if (_entite != session)
                 return false;
+
+            using var supprimerParticipations = new MySqlCommand(
+                "DELETE FROM participations WHERE num_adherant = @numero", con, transaction);
+            supprimerParticipations.Parameters.AddWithValue("@numero", numero);
+            await supprimerParticipations.ExecuteNonQueryAsync();
+
+            using var supprimerAdherant = new MySqlCommand(
+                "DELETE FROM adherants WHERE num_adherant = @numero", con, transaction);
+            supprimerAdherant.Parameters.AddWithValue("@numero", numero);
+            if (await supprimerAdherant.ExecuteNonQueryAsync() != 1 || _entite != session)
+                return false;
+
+            await transaction.CommitAsync();
 
             if (Adherant?.Numero == numero)
                 Logout();

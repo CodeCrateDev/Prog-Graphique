@@ -89,7 +89,8 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
             {
                 XamlRoot = XamlRoot,
                 Title = "Supprimer l’adhérent ?",
-                Content = $"Voulez-vous supprimer {adherant.Prenom} {adherant.Nom} ({adherant.Numero}) ?",
+                Content = $"Voulez-vous supprimer {adherant.Prenom} {adherant.Nom} ({adherant.Numero}) ? "
+                    + "Ses participations aux séances seront également supprimées.",
                 PrimaryButtonText = "Supprimer",
                 CloseButtonText = "Annuler",
                 DefaultButton = ContentDialogButton.Close
@@ -115,9 +116,13 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
             {
                 MessageTextBlock.Text = ex.Message;
             }
-            catch (Exception ex) when (ex is MySqlException or TimeoutException)
+            catch (TimeoutException)
             {
-                MessageTextBlock.Text = "Impossible de supprimer l’adhérent de la base de données.";
+                MessageTextBlock.Text = "La base de données n’a pas répondu à temps.";
+            }
+            catch (MySqlException ex)
+            {
+                MessageTextBlock.Text = $"Impossible de supprimer l’adhérent (erreur MySQL {ex.Number}).";
             }
             finally
             {
