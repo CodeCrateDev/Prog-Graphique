@@ -20,7 +20,13 @@ namespace Authentification
         public static Adherant? Adherant => _entite as Adherant;
         public static Admin? Admin => _entite as Admin;
 
-        public static void Logout() => _entite = null;
+        public static event Action? SessionEnded;
+
+        public static void Logout()
+        {
+            _entite = null;
+            SessionEnded?.Invoke();
+        }
 
         public static async Task<LoginResult> Login()
         {
@@ -121,15 +127,7 @@ namespace Authentification
             nom = nom.Trim();
             prenom = prenom.Trim();
             adresse = adresse.Trim();
-
-            if (nom.Length == 0 || nom.Length > 255)
-                throw new ArgumentException("Le nom doit contenir de 1 à 255 caractères.");
-            if (prenom.Length == 0 || prenom.Length > 255)
-                throw new ArgumentException("Le prénom doit contenir de 1 à 255 caractères.");
-            if (adresse.Length == 0 || adresse.Length > 255)
-                throw new ArgumentException("L’adresse doit contenir de 1 à 255 caractères.");
-            if (dateNaissance > DateOnly.FromDateTime(DateTime.Today.AddYears(-18)))
-                throw new ArgumentException("L’adhérent doit avoir au moins 18 ans.");
+            ValiderAdherant(nom, prenom, adresse, dateNaissance);
 
             using var con = new MySqlConnection(DBConnection.DB_INFO);
             using var commande = new MySqlCommand(
@@ -142,6 +140,93 @@ namespace Authentification
 
             await con.OpenAsync();
             return await commande.ExecuteNonQueryAsync() == 1;
+        }
+
+        public static async Task<bool> UpdateAdherant(
+            string numero, string nom, string prenom, string adresse, DateOnly dateNaissance)
+        {
+            var session = _entite ?? throw new UnauthorizedAccessException(
+                "Connectez-vous pour modifier un adhérent.");
+
+            nom = nom.Trim();
+            prenom = prenom.Trim();
+            adresse = adresse.Trim();
+            ValiderAdherant(nom, prenom, adresse, dateNaissance);
+
+            var connectionString = new MySqlConnectionStringBuilder(DBConnection.DB_INFO)
+            {
+                UseAffectedRows = false
+            };
+            using var con = new MySqlConnection(connectionString.ConnectionString);
+            using var commande = new MySqlCommand(
+                """
+                UPDATE adherants
+                SET nom = @nom, prenom = @prenom, adresse = @adresse, date_naissance = @dateNaissance
+                WHERE num_adherant = @numero
+                """,
+                con);
+            commande.Parameters.AddWithValue("@numero", numero);
+            commande.Parameters.AddWithValue("@nom", nom);
+            commande.Parameters.AddWithValue("@prenom", prenom);
+            commande.Parameters.AddWithValue("@adresse", adresse);
+            commande.Parameters.Add("@dateNaissance", MySqlDbType.Date).Value = dateNaissance.ToDateTime(TimeOnly.MinValue);
+
+            await con.OpenAsync();
+            if (_entite != session || await commande.ExecuteNonQueryAsync() != 1)
+                return false;
+
+            if (_entite == session && session is Adherant adherant && adherant.Numero == numero)
+            {
+                adherant.Nom = nom;
+                adherant.Prenom = prenom;
+                adherant.Adresse = adresse;
+                adherant.DateNaissance = dateNaissance;
+            }
+
+            return true;
+        }
+
+        public static async Task<bool> DeleteAdherant(string numero)
+        {
+            var session = _entite ?? throw new UnauthorizedAccessException(
+                "Connectez-vous pour supprimer un adhérent.");
+
+            using var con = new MySqlConnection(DBConnection.DB_INFO);
+            await con.OpenAsync();
+
+            await using var transaction = await con.BeginTransactionAsync();
+            if (_entite != session)
+                return false;
+
+            using var supprimerParticipations = new MySqlCommand(
+                "DELETE FROM participations WHERE num_adherant = @numero", con, transaction);
+            supprimerParticipations.Parameters.AddWithValue("@numero", numero);
+            await supprimerParticipations.ExecuteNonQueryAsync();
+
+            using var supprimerAdherant = new MySqlCommand(
+                "DELETE FROM adherants WHERE num_adherant = @numero", con, transaction);
+            supprimerAdherant.Parameters.AddWithValue("@numero", numero);
+            if (await supprimerAdherant.ExecuteNonQueryAsync() != 1 || _entite != session)
+                return false;
+
+            await transaction.CommitAsync();
+
+            if (Adherant?.Numero == numero)
+                Logout();
+
+            return true;
+        }
+
+        private static void ValiderAdherant(string nom, string prenom, string adresse, DateOnly dateNaissance)
+        {
+            if (nom.Length == 0 || nom.Length > 255)
+                throw new ArgumentException("Le nom doit contenir de 1 à 255 caractères.");
+            if (prenom.Length == 0 || prenom.Length > 255)
+                throw new ArgumentException("Le prénom doit contenir de 1 à 255 caractères.");
+            if (adresse.Length == 0 || adresse.Length > 255)
+                throw new ArgumentException("L’adresse doit contenir de 1 à 255 caractères.");
+            if (dateNaissance > DateOnly.FromDateTime(DateTime.Today.AddYears(-18)))
+                throw new ArgumentException("L’adhérent doit avoir au moins 18 ans.");
         }
 
         public static async Task<bool> CreateAdmin(string nomUtilisateur, string motDePasse)

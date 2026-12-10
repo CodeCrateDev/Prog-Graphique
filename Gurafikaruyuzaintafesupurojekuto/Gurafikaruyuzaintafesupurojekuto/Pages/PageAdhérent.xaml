@@ -31,6 +31,7 @@
             x:Name="MessageTextBlock"
             Grid.Row="1"
             Margin="0,0,0,12"
+            AutomationProperties.LiveSetting="Polite"
             TextWrapping="Wrap" />
 
         <ListView
@@ -75,12 +76,17 @@
                                     Text="{Binding Numero}" />
                             </StackPanel>
 
-                            <Button
+                            <StackPanel
                                 Grid.Column="1"
                                 VerticalAlignment="Center"
-                                Click="DetailsButton_Click"
-                                Content="Détails"
-                                Tag="{Binding}" />
+                                Orientation="Horizontal"
+                                Spacing="8">
+                                <Button Click="DetailsButton_Click" Content="Détails" Tag="{Binding}" />
+                                <StackPanel Loaded="ActionsPanel_Loaded" Orientation="Horizontal" Spacing="8">
+                                    <Button Click="ModifierButton_Click" Content="Modifier" Tag="{Binding}" />
+                                    <Button Click="SupprimerButton_Click" Content="Supprimer" Tag="{Binding}" />
+                                </StackPanel>
+                            </StackPanel>
                         </Grid>
                     </Border>
                 </DataTemplate>

@@ -2,6 +2,7 @@
 using Authentification.Comptes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using MySql.Data.MySqlClient;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
@@ -50,14 +51,82 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
                 foreach (var adherant in liste)
                     _adherants.Add(adherant);
 
-                MessageTextBlock.Text = _adherants.Count == 0
-                    ? "Aucun adhérent n’a été trouvé."
-                    : $" {_adherants.Count} adhérent(s)";
+                AfficherNombreAdherents();
             }
             catch (Exception)
             {
                 MessageTextBlock.Text =
                     "Impossible de charger les adhérents. Vérifie la connexion à la base de données.";
+            }
+        }
+
+        private void AfficherNombreAdherents()
+        {
+            MessageTextBlock.Text = _adherants.Count == 0
+                ? "Aucun adhérent n’a été trouvé."
+                : $"{_adherants.Count} adhérent(s)";
+        }
+
+        private void ActionsPanel_Loaded(object sender, RoutedEventArgs e)
+        {
+            ((StackPanel)sender).Visibility = AuthService.IsLoggedIn
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+        }
+
+        private void ModifierButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (AuthService.IsLoggedIn && sender is Button { Tag: Adherant adherant })
+                Frame?.Navigate(typeof(PageModifAdhérent), adherant);
+        }
+
+        private async void SupprimerButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!AuthService.IsLoggedIn || sender is not Button { Tag: Adherant adherant })
+                return;
+
+            var dialog = new ContentDialog
+            {
+                XamlRoot = XamlRoot,
+                Title = "Supprimer l’adhérent ?",
+                Content = $"Voulez-vous supprimer {adherant.Prenom} {adherant.Nom} ({adherant.Numero}) ? "
+                    + "Ses participations aux séances seront également supprimées.",
+                PrimaryButtonText = "Supprimer",
+                CloseButtonText = "Annuler",
+                DefaultButton = ContentDialogButton.Close
+            };
+
+            AdherantsListView.IsEnabled = false;
+            try
+            {
+                if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+                    return;
+
+                if (await AuthService.DeleteAdherant(adherant.Numero))
+                {
+                    _adherants.Remove(adherant);
+                    AfficherNombreAdherents();
+                }
+                else
+                {
+                    MessageTextBlock.Text = "Impossible de supprimer l’adhérent.";
+                }
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                MessageTextBlock.Text = ex.Message;
+            }
+            catch (TimeoutException)
+            {
+                MessageTextBlock.Text = "La base de données n’a pas répondu à temps.";
+            }
+            catch (MySqlException ex)
+            {
+                MessageTextBlock.Text = $"Impossible de supprimer l’adhérent (erreur MySQL {ex.Number}).";
+            }
+            finally
+            {
+                AdherantsListView.IsEnabled = true;
             }
         }
 

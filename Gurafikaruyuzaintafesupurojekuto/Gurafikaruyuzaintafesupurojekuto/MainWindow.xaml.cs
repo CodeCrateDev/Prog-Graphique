@@ -21,6 +21,8 @@ namespace Gurafikaruyuzaintafesupurojekuto
             WindowHelper.Init(this);
             InitializeComponent();
             UpdateSessionMenu();
+            AuthService.SessionEnded += OnSessionEnded;
+            Closed += (_, _) => AuthService.SessionEnded -= OnSessionEnded;
             MainFrame.Navigate(typeof(PageActivités));
         }
 
@@ -29,9 +31,7 @@ namespace Gurafikaruyuzaintafesupurojekuto
             if (AuthService.IsLoggedIn)
             {
                 AuthService.Logout();
-                MainFrame.Navigate(typeof(PageActivités));
-                MainFrame.BackStack.Clear();
-                MainFrame.ForwardStack.Clear();
+                return;
             }
             else
             {
@@ -46,6 +46,14 @@ namespace Gurafikaruyuzaintafesupurojekuto
                 }
             }
 
+            UpdateSessionMenu();
+        }
+
+        private void OnSessionEnded()
+        {
+            MainFrame.Navigate(typeof(PageActivités));
+            MainFrame.BackStack.Clear();
+            MainFrame.ForwardStack.Clear();
             UpdateSessionMenu();
         }
 
@@ -81,7 +89,8 @@ namespace Gurafikaruyuzaintafesupurojekuto
                 return true;
 
             return AuthService.IsLoggedIn &&
-                (page == typeof(PageAdhérent) || page == typeof(PageDétailAdhérent));
+                (page == typeof(PageAdhérent) || page == typeof(PageDétailAdhérent) ||
+                 page == typeof(PageModifAdhérent));
         }
 
         // ----- Administrateurs -----
