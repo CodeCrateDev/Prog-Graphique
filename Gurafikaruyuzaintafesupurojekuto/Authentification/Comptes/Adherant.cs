@@ -85,7 +85,7 @@ namespace Authentification.Comptes
             get; 
             private set
             {
-                if (field < 18)
+                if (value < 18)
                     throw new ArgumentException("L'adhérant doit avoir un minimum de 18 ans.");
 
                 field = value;

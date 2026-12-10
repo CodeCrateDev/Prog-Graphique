@@ -29,9 +29,18 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
             InitializeComponent();
         }
 
-        private async void btnTestLogin_Click(object sender, RoutedEventArgs e)
+        private async void OnLoginClick(object sender, RoutedEventArgs e)
         {
-            await AuthService.Login();
+            LoginResult result = await AuthService.Login();
+            switch (result.As)
+            {
+                case LoginResult.ConnectedAs.Admin:
+                    txtLoginStatus.Text = $"Session administrateur ouverte ({AuthService.Admin!.NomUtilisateur}).";
+                    break;
+                case LoginResult.ConnectedAs.Adherant:
+                    txtLoginStatus.Text = $"Session adhérent ouverte ({AuthService.Adherant!.Numero}).";
+                    break;
+            }
         }
     }
 }

@@ -1,130 +1,83 @@
-﻿using Authentification.Comptes;
+﻿#nullable enable
+
+using Authentification.Comptes;
 using Authentification.Dialogs;
-using SharedUtils;
+using Microsoft.UI.Xaml.Controls;
 using MySql.Data.MySqlClient;
+using SharedUtils;
 using System.Data;
 using System.Data.Common;
+using System.Text;
 
 namespace Authentification
 {
     public class AuthService
     {
-        private static AuthService Instance
-        {
-            get
-            {
-                if (_instance == null)
-                    _instance = new AuthService();
+        private static IEntite? _entite;
 
-                return _instance;
-            }
-        }
-
-        private static AuthService _instance;
-
-        private IEntite _entite;
-
-        public static bool IsLoggedIn
-        {
-            get
-            {
-                return Instance._entite != null;
-            }
-        }
-        public static bool IsAdmin
-        {
-            get
-            {
-                return Instance._entite.IsAdmin;
-            }
-        }
-
-        public static Adherant Adherant
-        {
-            get
-            {
-                if (Instance._entite.IsAdmin)
-                    return null;
-
-                return Instance._entite as Adherant;
-            }
-        }
-        public static Admin Admin
-        {
-            get
-            {
-                if (!Instance._entite.IsAdmin)
-                    return null;
-
-                return Instance._entite as Admin;
-            }
-        }
+        public static bool IsLoggedIn => _entite != null;
+        public static bool IsAdmin => _entite?.IsAdmin == true;
+        public static Adherant? Adherant => _entite as Adherant;
+        public static Admin? Admin => _entite as Admin;
 
         public static async Task<LoginResult> Login()
         {
-            await new AdherantLoginDialog().ShowAsync();
+            var dialog = new AdherantLoginDialog();
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary || dialog.AuthenticatedAccount is not IEntite account)
+                return default;
 
-            return LoginResult.Failed;
-        }
-
-        internal static async Task AttemptAdherantLogin(string numAdherant)
-        {
-            try
+            _entite = account;
+            return new LoginResult
             {
-                using MySqlConnection con = new MySqlConnection(DBConnection.DB_INFO);
-                using MySqlCommand commande = new MySqlCommand(
-                    "SELECT * FROM adherants WHERE num_adherant = @numAdherant",
-                    con
-                );
-
-                commande.Parameters.AddWithValue("@numAdherant", numAdherant);
-
-                await con.OpenAsync();
-                
-                using DbDataReader r = await commande.ExecuteReaderAsync();
-
-                //if (!r.HasRows)
-
-
-                while (await r.ReadAsync())
-                {
-                    string nom      = r.GetString("nom");
-                    string prenom   = r.GetString("prenom");
-                    string adresse  = r.GetString("adresse");
-
-                    DateOnly dateNaissance = DateOnly.FromDateTime(r.GetDateTime("date_naissance"));
-
-                    uint age = (uint)r.GetInt32("age");
-
-                    Instance._entite = new Adherant(
-                        numAdherant,
-                        nom,
-                        prenom,
-                        adresse,
-                        dateNaissance,
-                        age
-                    );
-                }
-            }
-            catch (MySqlException ex)
-            {
-                //message d'erreur eventuel
-            }
+                As = account.IsAdmin ? LoginResult.ConnectedAs.Admin : LoginResult.ConnectedAs.Adherant
+            };
         }
 
-        internal static async Task AttemptAdminLogin()
+        internal static async Task<Adherant?> AttemptAdherantLogin(string numAdherant)
         {
+            using var con = new MySqlConnection(DBConnection.DB_INFO);
+            using var commande = new MySqlCommand(
+                "SELECT nom, prenom, adresse, date_naissance, age FROM adherants WHERE num_adherant = @numAdherant",
+                con);
+            commande.Parameters.AddWithValue("@numAdherant", numAdherant);
 
+            await con.OpenAsync();
+            using DbDataReader lecteur = await commande.ExecuteReaderAsync();
+            if (!await lecteur.ReadAsync())
+                return null;
+
+            return new Adherant(
+                numAdherant,
+                lecteur.GetString("nom"),
+                lecteur.GetString("prenom"),
+                lecteur.GetString("adresse"),
+                DateOnly.FromDateTime(lecteur.GetDateTime("date_naissance")),
+                (uint)lecteur.GetInt32("age"));
         }
 
-        public static async Task<bool> CreateAdherant()
+        internal static async Task<Admin?> AttemptAdminLogin(string nomUtilisateur, string motDePasse)
         {
-            return false;
+            // BCrypt only uses the first 72 bytes of a password.
+            if (motDePasse.Length == 0 || motDePasse.Length > 64 || motDePasse.Contains('\0') ||
+                Encoding.UTF8.GetByteCount(motDePasse) > 72)
+                return null;
+
+            using var con = new MySqlConnection(DBConnection.DB_INFO);
+            using var commande = new MySqlCommand(
+                "SELECT nom_utilisateur, mot_de_passe FROM administrateurs WHERE nom_utilisateur = @nomUtilisateur",
+                con);
+            commande.Parameters.AddWithValue("@nomUtilisateur", nomUtilisateur);
+
+            await con.OpenAsync();
+            using DbDataReader lecteur = await commande.ExecuteReaderAsync();
+            if (!await lecteur.ReadAsync() || lecteur["mot_de_passe"] is not string hash)
+                return null;
+
+            return BC.Verify(motDePasse, hash) ? new Admin(lecteur.GetString("nom_utilisateur")) : null;
         }
 
-        public static async Task<bool> CreateAdmin()
-        {
-            return false;
-        }
+        public static Task<bool> CreateAdherant() => Task.FromResult(false);
+
+        public static Task<bool> CreateAdmin() => Task.FromResult(false);
     }
 }

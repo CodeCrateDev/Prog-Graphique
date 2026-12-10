@@ -6,28 +6,41 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="Connexion adhérent"
     CloseButtonText="Annuler"
+    Closed="OnClosed"
     DefaultButton="Primary"
     PrimaryButtonClick="OnLoginClick"
     PrimaryButtonText="Se connecter"
+    SecondaryButtonClick="OnSwitchLoginMode"
     SecondaryButtonText="Connexion admin">
 
     <StackPanel Spacing="16">
-        <TextBlock Text="Veuillez saisir votre numéro d'identification pour vous connecter." TextWrapping="Wrap" />
-
-        <StackPanel Spacing="6">
+        <StackPanel x:Name="adherantFields" Spacing="6">
             <TextBox
                 x:Name="txtIdentification"
                 Header="Numéro d'identification"
                 MaxLength="11"
                 PlaceholderText="AA-0000-000"
-                TextChanged="OnIdentificationChanged" />
-
-            <TextBlock
-                x:Name="txtError"
-                FontSize="12"
-                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                TextWrapping="Wrap"
-                Visibility="Collapsed" />
+                TextChanged="OnCredentialsChanged" />
         </StackPanel>
+
+        <StackPanel x:Name="adminFields" Spacing="6" Visibility="Collapsed">
+            <TextBox
+                x:Name="txtUsername"
+                Header="Nom d’utilisateur"
+                MaxLength="32"
+                TextChanged="OnCredentialsChanged" />
+            <PasswordBox
+                x:Name="txtPassword"
+                Header="Mot de passe"
+                PasswordChanged="OnCredentialsChanged" />
+        </StackPanel>
+
+        <TextBlock
+            x:Name="txtError"
+            AutomationProperties.LiveSetting="Polite"
+            FontSize="12"
+            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+            TextWrapping="Wrap"
+            Visibility="Collapsed" />
     </StackPanel>
 </ContentDialog>

@@ -8,10 +8,10 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <StackPanel>
+    <StackPanel Spacing="8">
         <Button
-            x:Name="btnTestLogin"
-            Click="btnTestLogin_Click"
-            Content="AAAAAAAAAAAAAAAAAAAAA" />
+            Click="OnLoginClick"
+            Content="Se connecter" />
+        <TextBlock x:Name="txtLoginStatus" AutomationProperties.LiveSetting="Polite" />
     </StackPanel>
 </Page>
