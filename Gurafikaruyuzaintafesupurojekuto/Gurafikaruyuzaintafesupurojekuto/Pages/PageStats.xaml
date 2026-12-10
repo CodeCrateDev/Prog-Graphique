@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Gurafikaruyuzaintafesupurojekuto.Pages"
+    RequestedTheme="Light"
     Loaded="ChargerStatistiques">
 
     <Page.Resources>
@@ -16,8 +17,8 @@
         </Style>
         <DataTemplate x:Key="LigneStatistique" x:DataType="local:LigneStatistique">
             <StackPanel Padding="0,8" Spacing="3">
-                <TextBlock FontWeight="SemiBold" Text="{x:Bind Titre}" TextWrapping="Wrap" />
-                <TextBlock Text="{x:Bind Detail}" TextWrapping="Wrap" />
+                <TextBlock Foreground="#FF4A2435" FontWeight="SemiBold" Text="{x:Bind Titre}" TextWrapping="Wrap" />
+                <TextBlock Foreground="#FF4A2435" Text="{x:Bind Detail}" TextWrapping="Wrap" />
             </StackPanel>
         </DataTemplate>
         <Style x:Key="ListeStatistiques" TargetType="ListView">
