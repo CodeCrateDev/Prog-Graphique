@@ -3,12 +3,59 @@
     x:Class="Gurafikaruyuzaintafesupurojekuto.Pages.PageAjoutSéance"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:Gurafikaruyuzaintafesupurojekuto.Pages"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    mc:Ignorable="d">
+    xmlns:model="using:Gurafikaruyuzaintafesupurojekuto.Model">
 
-    <Grid>
+    <ScrollViewer>
+        <StackPanel Padding="30" Spacing="24">
+            <TextBlock
+                FontSize="28"
+                FontWeight="Bold"
+                Text="Ajouter une séance" />
 
-    </Grid>
+            <StackPanel MaxWidth="450" Spacing="16">
+                <ComboBox
+                    x:Name="ActiviteComboBox"
+                    HorizontalAlignment="Stretch"
+                    Header="Activité"
+                    PlaceholderText="Sélectionnez une activité">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="model:Activite">
+                            <TextBlock TextWrapping="Wrap">
+                                <Run Text="{x:Bind Nom}" />
+                                <Run Text=" · Catégorie " />
+                                <Run Text="{x:Bind IdCategorie}" />
+                            </TextBlock>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <StackPanel Spacing="8">
+                    <DatePicker x:Name="DebutDatePicker" Header="Date de début" />
+                    <TimePicker x:Name="DebutTimePicker" ClockIdentifier="24HourClock" Header="Heure de début" />
+                </StackPanel>
+
+                <StackPanel Spacing="8">
+                    <DatePicker x:Name="FinDatePicker" Header="Date de fin" />
+                    <TimePicker x:Name="FinTimePicker" ClockIdentifier="24HourClock" Header="Heure de fin" />
+                </StackPanel>
+
+                <TextBox
+                    x:Name="PlacesMaxTextBox"
+                    Header="Nombre maximal de places"
+                    InputScope="Number" />
+
+                <Button
+                    x:Name="AjouterButton"
+                    HorizontalAlignment="Stretch"
+                    Click="AjouterSeance_Click"
+                    Content="Ajouter la séance"
+                    IsEnabled="False" />
+
+                <TextBlock
+                    x:Name="MessageTextBlock"
+                    AutomationProperties.LiveSetting="Polite"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
 </Page>
