@@ -27,5 +27,42 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
         {
             InitializeComponent();
         }
+
+        private void AjouterAdherent_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(NomTextBox.Text))
+                
+            {
+                MessageTextBlock.Text = "Veuillez entrer le nom.";
+                return;
+            }
+            else if (string.IsNullOrWhiteSpace(PrenomTextBox.Text))
+            {
+                MessageTextBlock.Text = "Veuillez entrer le prénom.";
+                return;
+            }
+            else if (string.IsNullOrWhiteSpace(AdresseTextBox.Text))
+            {
+                MessageTextBlock.Text = "Veuillez entrer l’adresse.";
+                return;
+            }
+            else if (DateNaissancePicker.SelectedDate is null)
+            {
+                MessageTextBlock.Text = "Veuillez sélectionner une date de naissance.";
+                return;
+            }
+
+            DateTime naissance = DateNaissancePicker.SelectedDate.Value.Date;
+            DateTime dateLimite = DateTime.Today.AddYears(-18);
+
+            if (naissance > dateLimite)
+            {
+                MessageTextBlock.Text = "L’adhérent doit avoir au moins 18 ans.";
+                return;
+            }
+
+            MessageTextBlock.Text =
+                $"Adhérent prêt à être ajouté : {PrenomTextBox.Text} {NomTextBox.Text}";
+        }
     }
 }
