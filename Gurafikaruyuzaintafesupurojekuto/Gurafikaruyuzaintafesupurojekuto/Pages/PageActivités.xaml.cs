@@ -1,5 +1,6 @@
 ﻿using Gurafikaruyuzaintafesupurojekuto.Model;
 using Authentification;
+using Gurafikaruyuzaintafesupurojekuto.Managers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -7,8 +8,6 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
-using MySql.Data.MySqlClient;
-using SharedUtils;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -95,43 +94,10 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
 
             try
             {
-                using var connexion =
-                    new MySqlConnection(DBConnection.DB_INFO);
-
-                using var commande = new MySqlCommand(
-                    """
-                    SELECT id_activite, nom, id_categorie,
-                           cout_organisation, prix_vente
-                    FROM activites
-                    ORDER BY nom
-                    """,
-                    connexion);
-
-                await connexion.OpenAsync();
-
-                using var lecteur = await commande.ExecuteReaderAsync();
-
+                var activites = await ActiviteManager.Instance.GetActivites();
                 _activites.Clear();
-
-                while (await lecteur.ReadAsync())
-                {
-                    _activites.Add(new Activite
-                    {
-                        IdActivite = Convert.ToUInt32(
-                            lecteur["id_activite"]),
-
-                        Nom = lecteur["nom"].ToString() ?? string.Empty,
-
-                        IdCategorie = Convert.ToUInt32(
-                            lecteur["id_categorie"]),
-
-                        CoutOrganisation = Convert.ToDecimal(
-                            lecteur["cout_organisation"]),
-
-                        PrixVente = Convert.ToDecimal(
-                            lecteur["prix_vente"])
-                    });
-                }
+                foreach (var activite in activites)
+                    _activites.Add(activite);
 
                 MessageTextBlock.Text = _activites.Count == 0
                     ? "Aucune activité n’a été trouvée."
