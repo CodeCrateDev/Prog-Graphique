@@ -1,5 +1,6 @@
 using System.Data;
 using System.Data.Common;
+using Authentification;
 using Gurafikaruyuzaintafesupurojekuto.Model;
 using MySql.Data.MySqlClient;
 using SharedUtils;
@@ -12,6 +13,45 @@ internal sealed class SeanceManager
 
     private SeanceManager()
     {
+    }
+
+    public async Task<bool> CreateSeance(uint idActivite, DateTime dateDebut, DateTime dateFin, uint placesMax)
+    {
+        const string messageAcces = "Connectez-vous comme administrateur pour ajouter une séance.";
+        var admin = AuthService.Admin ?? throw new UnauthorizedAccessException(messageAcces);
+
+        if (dateFin <= dateDebut)
+            throw new ArgumentException("La fin de la séance doit être après son début.");
+        if (placesMax == 0)
+            throw new ArgumentException("Le nombre maximal de places doit être supérieur à zéro.");
+
+        using var con = new MySqlConnection(DBConnection.DB_INFO);
+        using var commande = new MySqlCommand(
+            """
+            INSERT INTO seances (id_activite, date_debut, date_fin, places_max)
+            VALUES (@idActivite, @dateDebut, @dateFin, @placesMax)
+            """, con);
+        commande.Parameters.AddWithValue("@idActivite", idActivite);
+        commande.Parameters.Add("@dateDebut", MySqlDbType.DateTime).Value = dateDebut;
+        commande.Parameters.Add("@dateFin", MySqlDbType.DateTime).Value = dateFin;
+        commande.Parameters.AddWithValue("@placesMax", placesMax);
+
+        await con.OpenAsync();
+        if (AuthService.Admin != admin)
+            throw new UnauthorizedAccessException(messageAcces);
+
+        try
+        {
+            return await commande.ExecuteNonQueryAsync() == 1;
+        }
+        catch (MySqlException ex) when (ex.Number == 1062)
+        {
+            throw new ArgumentException("Une séance commence déjà à cette date et à cette heure pour cette activité.", ex);
+        }
+        catch (MySqlException ex) when (ex.Number == 1452)
+        {
+            throw new ArgumentException("L’activité sélectionnée n’est plus disponible.", ex);
+        }
     }
 
     public async Task<List<Seance>> GetSeances(uint idActivite)
