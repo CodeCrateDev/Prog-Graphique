@@ -2,13 +2,62 @@
 <Page
     x:Class="Gurafikaruyuzaintafesupurojekuto.Pages.PageDétailSéance"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:Gurafikaruyuzaintafesupurojekuto.Pages"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    mc:Ignorable="d">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Grid>
+    <ListView
+        x:Name="ParticipantsListView"
+        Padding="28"
+        SelectionMode="None">
+        <ListView.Header>
+            <StackPanel Spacing="18">
+                <Button Click="RetourButton_Click" Content="← Retour" />
+                <TextBlock
+                    FontSize="30"
+                    FontWeight="Bold"
+                    Foreground="#4A2435"
+                    Text="Détails de la séance" />
 
-    </Grid>
+                <StackPanel x:Name="DetailsPanel" Spacing="16" Visibility="Collapsed">
+                    <Border
+                        Padding="20"
+                        Background="#FFFFF7FA"
+                        BorderBrush="#FFFFB6C8"
+                        BorderThickness="1"
+                        CornerRadius="12">
+                        <StackPanel Spacing="8">
+                            <TextBlock
+                                x:Name="ActiviteTextBlock"
+                                FontSize="22"
+                                FontWeight="SemiBold"
+                                Foreground="#4A2435"
+                                TextWrapping="Wrap" />
+                            <TextBlock x:Name="IdentifiantsTextBlock" Foreground="#4A2435" TextWrapping="Wrap" />
+                            <TextBlock x:Name="DebutTextBlock" Foreground="#4A2435" TextWrapping="Wrap" />
+                            <TextBlock x:Name="FinTextBlock" Foreground="#4A2435" TextWrapping="Wrap" />
+                            <TextBlock x:Name="PlacesMaxTextBlock" Foreground="#4A2435" />
+                            <TextBlock x:Name="PlacesOccupeesTextBlock" Foreground="#4A2435" />
+                            <TextBlock x:Name="PlacesDisponiblesTextBlock" Foreground="#4A2435" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock
+                        FontSize="22"
+                        FontWeight="SemiBold"
+                        Foreground="#4A2435"
+                        Text="Adhérents participants" />
+                </StackPanel>
+
+                <TextBlock
+                    x:Name="MessageTextBlock"
+                    Foreground="#4A2435"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+            </StackPanel>
+        </ListView.Header>
+        <ListView.ItemTemplate>
+            <DataTemplate>
+                <TextBlock Foreground="#4A2435" Text="{Binding}" TextWrapping="Wrap" />
+            </DataTemplate>
+        </ListView.ItemTemplate>
+    </ListView>
 </Page>

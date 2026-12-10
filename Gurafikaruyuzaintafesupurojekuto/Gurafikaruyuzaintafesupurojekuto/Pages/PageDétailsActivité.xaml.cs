@@ -1,4 +1,5 @@
 ﻿using Authentification;
+using Gurafikaruyuzaintafesupurojekuto.Managers;
 using Gurafikaruyuzaintafesupurojekuto.Model;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -7,8 +8,6 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
-using MySql.Data.MySqlClient;
-using SharedUtils;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -80,47 +79,10 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
             _seances.Clear();
             SeancesMessageTextBlock.Text = "Chargement des séances…";
 
-            const string sql = @"
-                SELECT id_seance,
-                       id_activite,
-                       date_debut,
-                       date_fin,
-                       places_max,
-                       places_occupees,
-                       places_disponibles
-                FROM seances
-                WHERE id_activite = @idActivite
-                ORDER BY date_debut;";
-
             try
             {
-                using var connexion =
-                    new MySqlConnection(DBConnection.DB_INFO);
-
-                using var commande = new MySqlCommand(sql, connexion);
-                commande.Parameters.AddWithValue("@idActivite", idActivite);
-
-                await connexion.OpenAsync();
-
-                using var lecteur = await commande.ExecuteReaderAsync();
-
-                while (await lecteur.ReadAsync())
-                {
-                    var seance = new Seance
-                    {
-                        IdSeance = Convert.ToUInt32(lecteur["id_seance"]),
-                        IdActivite = Convert.ToUInt32(lecteur["id_activite"]),
-                        DateDebut = Convert.ToDateTime(lecteur["date_debut"]),
-                        DateFin = Convert.ToDateTime(lecteur["date_fin"]),
-                        PlacesMax = Convert.ToUInt32(lecteur["places_max"]),
-                        PlacesOccupees = Convert.ToUInt32(
-                            lecteur["places_occupees"]),
-                        PlacesDisponibles = Convert.ToInt64(
-                            lecteur["places_disponibles"])
-                    };
-
+                foreach (var seance in await SeanceManager.Instance.GetSeances(idActivite))
                     _seances.Add(seance);
-                }
 
                 SeancesMessageTextBlock.Text = _seances.Count == 0
                     ? "Aucune séance n’est prévue pour cette activité."
@@ -140,7 +102,7 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
         {
             if (sender is Button { Tag: Seance seance })
             {
-                Frame?.Navigate(typeof(PageDétailSéance), seance);
+                Frame?.Navigate(typeof(PageDétailSéance), seance.IdSeance);
             }
         }
 
