@@ -11,8 +11,10 @@ using SharedUtils;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
@@ -46,6 +48,34 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
             if (sender is Button { Tag: Activite activite })
             {
                 Frame?.Navigate(typeof(PageDétailsActivité), activite);
+            }
+        }
+
+        private async void ExporterButton_Click(object sender, RoutedEventArgs e)
+        {
+            ExporterButton.IsEnabled = false;
+            try
+            {
+                var lignes = _activites.Select(activite => new[]
+                {
+                    activite.Nom,
+                    activite.IdCategorie.ToString(CultureInfo.InvariantCulture),
+                    activite.CoutOrganisation.ToString("0.00", CultureInfo.InvariantCulture),
+                    activite.PrixVente.ToString("0.00", CultureInfo.InvariantCulture)
+                }).ToArray();
+                if (await CsvExport.EnregistrerAsync("activites",
+                    ["Nom", "Catégorie", "Coût d’organisation", "Prix de vente"], lignes))
+                {
+                    MessageTextBlock.Text = "Liste des activités exportée.";
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or COMException)
+            {
+                MessageTextBlock.Text = "Impossible d’enregistrer le fichier CSV.";
+            }
+            finally
+            {
+                ExporterButton.IsEnabled = true;
             }
         }
 
@@ -96,6 +126,7 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
                 MessageTextBlock.Text = _activites.Count == 0
                     ? "Aucune activité n’a été trouvée."
                     : $"{_activites.Count} activité(s)";
+                ExporterButton.IsEnabled = true;
             }
             catch (Exception)
             {

@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
@@ -52,6 +53,7 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
                     _adherants.Add(adherant);
 
                 AfficherNombreAdherents();
+                ExporterButton.IsEnabled = true;
             }
             catch (Exception)
             {
@@ -65,6 +67,28 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
             MessageTextBlock.Text = _adherants.Count == 0
                 ? "Aucun adhérent n’a été trouvé."
                 : $"{_adherants.Count} adhérent(s)";
+        }
+
+        private async void ExporterButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!AuthService.IsLoggedIn)
+                return;
+
+            ExporterButton.IsEnabled = false;
+            try
+            {
+                var lignes = _adherants.Select(adherant => new[] { adherant.Numero, adherant.Nom, adherant.Prenom }).ToArray();
+                if (await CsvExport.EnregistrerAsync("adherents", ["Numéro d’adhérent", "Nom", "Prénom"], lignes))
+                    MessageTextBlock.Text = "Liste des adhérents exportée.";
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or COMException)
+            {
+                MessageTextBlock.Text = "Impossible d’enregistrer le fichier CSV.";
+            }
+            finally
+            {
+                ExporterButton.IsEnabled = true;
+            }
         }
 
         private void ActionsPanel_Loaded(object sender, RoutedEventArgs e)

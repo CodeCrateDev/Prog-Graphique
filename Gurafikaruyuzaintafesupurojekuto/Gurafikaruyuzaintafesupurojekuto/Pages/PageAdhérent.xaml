@@ -15,17 +15,31 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Margin="0,0,0,20">
-            <TextBlock
-                FontSize="30"
-                FontWeight="Bold"
-                Text="Adhérents" />
+        <Grid Grid.Row="0" Margin="0,0,0,20" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock
+                    FontSize="30"
+                    FontWeight="Bold"
+                    Text="Adhérents" />
 
-            <TextBlock
-                Margin="0,5,0,0"
-                Opacity="0.75"
-                Text="Consultez la liste des membres du club." />
-        </StackPanel>
+                <TextBlock
+                    Margin="0,5,0,0"
+                    Opacity="0.75"
+                    Text="Consultez la liste des membres du club."
+                    TextWrapping="Wrap" />
+            </StackPanel>
+            <Button
+                x:Name="ExporterButton"
+                Grid.Column="1"
+                VerticalAlignment="Top"
+                Click="ExporterButton_Click"
+                Content="Exporter en CSV"
+                IsEnabled="False" />
+        </Grid>
 
         <TextBlock
             x:Name="MessageTextBlock"
