@@ -8,7 +8,34 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid>
+    <ScrollViewer>
+        <StackPanel
+            Margin="30"
+            MaxWidth="450"
+            HorizontalAlignment="Center"
+            Spacing="16">
+            <TextBlock FontSize="28" FontWeight="Bold" Text="Modifier un adhérent" />
 
-    </Grid>
+            <TextBox x:Name="NumeroTextBox" Header="Numéro d’adhérent" IsReadOnly="True" />
+            <TextBox x:Name="NomTextBox" Header="Nom" MaxLength="255" />
+            <TextBox x:Name="PrenomTextBox" Header="Prénom" MaxLength="255" />
+            <TextBox x:Name="AdresseTextBox" Header="Adresse" MaxLength="255" />
+            <DatePicker x:Name="DateNaissancePicker" Header="Date de naissance" />
+            <TextBlock x:Name="AgeTextBlock" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button
+                    x:Name="EnregistrerButton"
+                    Click="EnregistrerButton_Click"
+                    Content="Enregistrer"
+                    IsEnabled="False" />
+                <Button Click="AnnulerButton_Click" Content="Annuler" />
+            </StackPanel>
+
+            <TextBlock
+                x:Name="MessageTextBlock"
+                AutomationProperties.LiveSetting="Polite"
+                TextWrapping="Wrap" />
+        </StackPanel>
+    </ScrollViewer>
 </Page>
