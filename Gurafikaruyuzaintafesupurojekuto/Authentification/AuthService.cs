@@ -1,5 +1,5 @@
 ﻿#nullable enable
-
+using System.Collections.Generic;
 using Authentification.Comptes;
 using Authentification.Dialogs;
 using Microsoft.UI.Xaml.Controls;
@@ -60,7 +60,36 @@ namespace Authentification
                 DateOnly.FromDateTime(lecteur.GetDateTime("date_naissance")),
                 (uint)lecteur.GetInt32("age"));
         }
+        public static async Task<List<Adherant>> GetAdherants()
+        {
+            var adherants = new List<Adherant>();
 
+            using var con = new MySqlConnection(DBConnection.DB_INFO);
+            using var commande = new MySqlCommand(
+                """
+        SELECT num_adherant, nom, prenom, adresse, date_naissance, age
+        FROM adherants
+        ORDER BY nom, prenom
+        """,
+                con);
+
+            await con.OpenAsync();
+
+            using DbDataReader lecteur = await commande.ExecuteReaderAsync();
+
+            while (await lecteur.ReadAsync())
+            {
+                adherants.Add(new Adherant(
+                    lecteur.GetString("num_adherant"),
+                    lecteur.GetString("nom"),
+                    lecteur.GetString("prenom"),
+                    lecteur.GetString("adresse"),
+                    DateOnly.FromDateTime(lecteur.GetDateTime("date_naissance")),
+                    (uint)lecteur.GetInt32("age")));
+            }
+
+            return adherants;
+        }
         internal static async Task<Admin?> AttemptAdminLogin(string nomUtilisateur, string motDePasse)
         {
             if (!MotDePasseValide(motDePasse))

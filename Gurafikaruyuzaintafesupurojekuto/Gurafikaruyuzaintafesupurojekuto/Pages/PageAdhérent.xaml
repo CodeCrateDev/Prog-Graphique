@@ -8,5 +8,83 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid />
+    <Grid Padding="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock
+                FontSize="30"
+                FontWeight="Bold"
+                Text="Adhérents" />
+
+            <TextBlock
+                Margin="0,5,0,0"
+                Opacity="0.75"
+                Text="Consultez la liste des membres du club." />
+        </StackPanel>
+
+        <TextBlock
+            x:Name="MessageTextBlock"
+            Grid.Row="1"
+            Margin="0,0,0,12"
+            TextWrapping="Wrap" />
+
+        <ListView
+            x:Name="AdherantsListView"
+            Grid.Row="2"
+            IsItemClickEnabled="False"
+            SelectionMode="None">
+
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Border
+                        Margin="0,0,0,10"
+                        Padding="16"
+                        Background="#FFFFF7FA"
+                        BorderBrush="#FFFFB6C8"
+                        BorderThickness="1"
+                        CornerRadius="12">
+
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock
+                                    FontSize="18"
+                                    FontWeight="SemiBold"
+                                    Foreground="#4A2435"
+                                    Text="{Binding Nom}"
+                                    TextWrapping="Wrap" />
+
+                                <TextBlock
+                                    Foreground="#4A2435"
+                                    Opacity="0.8"
+                                    Text="{Binding Prenom}"
+                                    TextWrapping="Wrap" />
+
+                                <TextBlock
+                                    Foreground="#4A2435"
+                                    Opacity="0.7"
+                                    Text="{Binding Numero}" />
+                            </StackPanel>
+
+                            <Button
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Click="DetailsButton_Click"
+                                Content="Détails"
+                                Tag="{Binding}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
 </Page>
