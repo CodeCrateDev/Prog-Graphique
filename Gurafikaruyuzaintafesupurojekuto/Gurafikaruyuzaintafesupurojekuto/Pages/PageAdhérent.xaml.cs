@@ -12,6 +12,7 @@ using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
+using Authentification;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -26,6 +27,20 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
         public PageAdhérent()
         {
             InitializeComponent();
+        }
+
+        private async void OnLoginClick(object sender, RoutedEventArgs e)
+        {
+            LoginResult result = await AuthService.Login();
+            switch (result.As)
+            {
+                case LoginResult.ConnectedAs.Admin:
+                    txtLoginStatus.Text = $"Session administrateur ouverte ({AuthService.Admin!.NomUtilisateur}).";
+                    break;
+                case LoginResult.ConnectedAs.Adherant:
+                    txtLoginStatus.Text = $"Session adhérent ouverte ({AuthService.Adherant!.Numero}).";
+                    break;
+            }
         }
     }
 }

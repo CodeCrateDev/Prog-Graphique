@@ -1,5 +1,7 @@
 using Gurafikaruyuzaintafesupurojekuto.Pages;
 using Microsoft.UI.Xaml;
+using SharedUtils;
+using System.Windows;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
@@ -14,6 +16,7 @@ namespace Gurafikaruyuzaintafesupurojekuto
         private readonly List<Storyboard> _petalAnimations = new();
         public MainWindow()
         {
+            WindowHelper.Init(this);
             InitializeComponent();
             MainFrame.Navigate(typeof(PageAdhérent)); // Page affichée au démarrage
         }

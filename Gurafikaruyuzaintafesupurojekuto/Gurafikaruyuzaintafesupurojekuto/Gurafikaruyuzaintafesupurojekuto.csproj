@@ -71,6 +71,10 @@
     <PackageReference Include="MySql.Data" Version="26.10.0" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Authentification\Authentification.csproj" />
+    <ProjectReference Include="..\SharedUtils\SharedUtils.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <Page Update="Pages\PageStats.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
