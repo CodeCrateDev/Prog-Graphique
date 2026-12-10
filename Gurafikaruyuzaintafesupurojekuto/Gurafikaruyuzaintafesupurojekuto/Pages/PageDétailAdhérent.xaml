@@ -13,7 +13,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <StackPanel Grid.Row="0" Margin="0,0,0,20">
@@ -31,6 +31,7 @@
 
             <Border
                 Grid.Row="1"
+                Margin="0,0,0,20"
                 Padding="22"
                 Background="#FFFFF7FA"
                 BorderBrush="#FFFFB6C8"
@@ -73,7 +74,9 @@
                             Foreground="#4A2435"
                             Text="Date de naissance" />
 
-                        <TextBlock x:Name="DateNaissanceTextBlock" Foreground="#4A2435" />
+                        <TextBlock
+                            x:Name="DateNaissanceTextBlock"
+                            Foreground="#4A2435" />
                     </StackPanel>
 
                     <StackPanel Spacing="4">
@@ -82,7 +85,9 @@
                             Foreground="#4A2435"
                             Text="Âge" />
 
-                        <TextBlock x:Name="AgeTextBlock" Foreground="#4A2435" />
+                        <TextBlock
+                            x:Name="AgeTextBlock"
+                            Foreground="#4A2435" />
                     </StackPanel>
 
                     <Button
@@ -91,6 +96,61 @@
                         HorizontalAlignment="Left"
                         Click="ModifierButton_Click"
                         Content="Modifier les informations" />
+                </StackPanel>
+            </Border>
+
+            <Border
+                Grid.Row="2"
+                Padding="22"
+                Background="#FFFFF7FA"
+                BorderBrush="#FFFFB6C8"
+                BorderThickness="1"
+                CornerRadius="12">
+
+                <StackPanel Spacing="12">
+                    <TextBlock
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Foreground="#4A2435"
+                        Text="Activités auxquelles l’adhérent participe" />
+
+                    <TextBlock
+                        x:Name="ActivitesMessageTextBlock"
+                        Foreground="#4A2435"
+                        Opacity="0.75"
+                        Text="Les activités s’afficheront ici." />
+
+                    <ListView
+                        x:Name="ActivitesListView"
+                        IsItemClickEnabled="False"
+                        SelectionMode="None">
+
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Border
+                                    Margin="0,4"
+                                    Padding="12"
+                                    Background="White"
+                                    BorderBrush="#FFFFB6C8"
+                                    BorderThickness="1"
+                                    CornerRadius="8">
+
+                                    <StackPanel Spacing="4">
+                                        <TextBlock
+                                            FontSize="16"
+                                            FontWeight="SemiBold"
+                                            Foreground="#4A2435"
+                                            Text="{Binding Nom}" />
+
+                                        <TextBlock
+                                            Foreground="#4A2435"
+                                            Opacity="0.75"
+                                            Text="{Binding IdCategorie, Mode=OneWay}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
                 </StackPanel>
             </Border>
         </Grid>
