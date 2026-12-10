@@ -31,6 +31,7 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
         public PageAdhérent()
         {
             InitializeComponent();
+            ExporterButton.Visibility = AuthService.IsAdmin ? Visibility.Visible : Visibility.Collapsed;
             AdherantsListView.ItemsSource = _adherants;
 
             Loaded += PageAdherent_Loaded;
@@ -71,7 +72,7 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
 
         private async void ExporterButton_Click(object sender, RoutedEventArgs e)
         {
-            if (!AuthService.IsLoggedIn)
+            if (!AuthService.IsAdmin)
                 return;
 
             ExporterButton.IsEnabled = false;

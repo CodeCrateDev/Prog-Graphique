@@ -1,4 +1,5 @@
 ﻿using Gurafikaruyuzaintafesupurojekuto.Model;
+using Authentification;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -31,6 +32,7 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
         public PageActivités()
         {
             InitializeComponent();
+            ActualiserVisibiliteExport();
 
             ActivitesListView.ItemsSource = _activites;
             Loaded += PageActivites_Loaded;
@@ -51,8 +53,16 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
             }
         }
 
+        internal void ActualiserVisibiliteExport()
+        {
+            ExporterButton.Visibility = AuthService.IsAdmin ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         private async void ExporterButton_Click(object sender, RoutedEventArgs e)
         {
+            if (!AuthService.IsAdmin)
+                return;
+
             ExporterButton.IsEnabled = false;
             try
             {

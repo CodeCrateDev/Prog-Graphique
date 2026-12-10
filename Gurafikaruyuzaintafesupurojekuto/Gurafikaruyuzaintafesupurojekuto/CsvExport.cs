@@ -1,3 +1,4 @@
+using Authentification;
 using Microsoft.Windows.Storage.Pickers;
 using SharedUtils;
 using System.IO;
@@ -9,6 +10,10 @@ internal static class CsvExport
 {
     public static async Task<bool> EnregistrerAsync(string nomFichier, string[] entetes, IEnumerable<string[]> lignes)
     {
+        var administrateur = AuthService.Admin;
+        if (administrateur == null)
+            return false;
+
         var picker = new FileSavePicker(WindowHelper.WinHandle.AppWindow.Id)
         {
             SuggestedFileName = nomFichier
@@ -16,7 +21,7 @@ internal static class CsvExport
         picker.FileTypeChoices.Add("Fichier CSV", [".csv"]);
 
         var fichier = await picker.PickSaveFileAsync();
-        if (fichier == null)
+        if (fichier == null || AuthService.Admin != administrateur)
             return false;
 
         await File.WriteAllTextAsync(fichier.Path, Formater(entetes, lignes), new UTF8Encoding(true));

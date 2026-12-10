@@ -59,6 +59,9 @@ namespace Gurafikaruyuzaintafesupurojekuto
 
         private void UpdateSessionMenu()
         {
+            if (MainFrame.Content is PageActivités activites)
+                activites.ActualiserVisibiliteExport();
+
             bool isLoggedIn = AuthService.IsLoggedIn;
             Visibility adminVisibility = AuthService.IsAdmin ? Visibility.Visible : Visibility.Collapsed;
             var admin = AuthService.Admin;
