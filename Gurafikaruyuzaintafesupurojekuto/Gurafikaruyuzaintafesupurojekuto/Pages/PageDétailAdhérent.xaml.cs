@@ -56,11 +56,12 @@ namespace Gurafikaruyuzaintafesupurojekuto.Pages
 
         private void ModifierButton_Click(object sender, RoutedEventArgs e)
         {
-            if (!AuthService.IsAdmin || _adherant == null)
-                return;
-
-            // La navigation vers la page de modification sera ajoutée
-            // lorsque PageModifierAdhérent sera créée.
+            if (AuthService.IsAdmin && _adherant is not null)
+            {
+                Frame?.Navigate(
+                    typeof(PageModifAdhérent),
+                    _adherant);
+            }
         }
     }
 }
