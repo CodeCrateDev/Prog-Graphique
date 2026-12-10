@@ -1,12 +1,16 @@
-﻿using Microsoft.UI.Xaml;
+﻿using Gurafikaruyuzaintafesupurojekuto.Model;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
+using MySql.Data.MySqlClient;
+using SharedUtils;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
@@ -18,14 +22,87 @@ using Windows.Foundation.Collections;
 
 namespace Gurafikaruyuzaintafesupurojekuto.Pages
 {
-    /// <summary>
-    /// An empty page that can be used on its own or navigated to within a Frame.
-    /// </summary>
     public sealed partial class PageActivités : Page
     {
+        private readonly ObservableCollection<Activite> _activites = new();
+
         public PageActivités()
         {
             InitializeComponent();
+
+            ActivitesListView.ItemsSource = _activites;
+            Loaded += PageActivites_Loaded;
+        }
+
+        private async void PageActivites_Loaded(
+            object sender,
+            RoutedEventArgs e)
+        {
+            Loaded -= PageActivites_Loaded;
+            await ChargerActivitesAsync();
+        }
+        private void DetailsButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button { Tag: Activite activite })
+            {
+                Frame?.Navigate(typeof(PageDétailsActivité), activite);
+            }
+        }
+
+        private async Task ChargerActivitesAsync()
+        {
+            MessageTextBlock.Text = "Chargement des activités…";
+
+            try
+            {
+                using var connexion =
+                    new MySqlConnection(DBConnection.DB_INFO);
+
+                using var commande = new MySqlCommand(
+                    """
+                    SELECT id_activite, nom, id_categorie,
+                           cout_organisation, prix_vente
+                    FROM activites
+                    ORDER BY nom
+                    """,
+                    connexion);
+
+                await connexion.OpenAsync();
+
+                using var lecteur = await commande.ExecuteReaderAsync();
+
+                _activites.Clear();
+
+                while (await lecteur.ReadAsync())
+                {
+                    _activites.Add(new Activite
+                    {
+                        IdActivite = Convert.ToUInt32(
+                            lecteur["id_activite"]),
+
+                        Nom = lecteur["nom"].ToString() ?? string.Empty,
+
+                        IdCategorie = Convert.ToUInt32(
+                            lecteur["id_categorie"]),
+
+                        CoutOrganisation = Convert.ToDecimal(
+                            lecteur["cout_organisation"]),
+
+                        PrixVente = Convert.ToDecimal(
+                            lecteur["prix_vente"])
+                    });
+                }
+
+                MessageTextBlock.Text = _activites.Count == 0
+                    ? "Aucune activité n’a été trouvée."
+                    : $"{_activites.Count} activité(s)";
+            }
+            catch (Exception)
+            {
+                MessageTextBlock.Text =
+                    "Impossible de charger les activités. Vérifie la connexion à la base de données et les noms des colonnes.";
+            }
+
         }
     }
 }
